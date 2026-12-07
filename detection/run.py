@@ -26,7 +26,7 @@ def traverse_graph(
     time_output_file,
     query_type,
     reconstruct_types=False,
-    bolt_port=7687,
+    bolt_port=int(os.environ.get("GRAPHJS_BOLT_PORT", 7687)),
     optimized=True
 ):
     neo4j_connection_string = "bolt://127.0.0.1:" + str(bolt_port)
