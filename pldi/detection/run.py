@@ -13,7 +13,7 @@ from .queries.proto_pollution import PrototypePollution
 max_connection_tries = 3
 
 
-def traverse_graph(normalized_file, taint_summary_output, time_output_file, reconstruct_types=False, bolt_port=7687):
+def traverse_graph(normalized_file, taint_summary_output, time_output_file, reconstruct_types=False, bolt_port=int(os.environ.get("GRAPHJS_BOLT_PORT", 7687))):
     neo4j_connection_string = "bolt://127.0.0.1:" + str(bolt_port)
     config = utils.read_config()
     detection_file_name = f'{os.path.splitext(os.path.basename(taint_summary_output))[0]}_detection.json'
