@@ -55,6 +55,9 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
                         help="Don't clean output dir if it exists.")
     parser.add_argument("--optimized-import", dest="optimized", action="store_true",
                         help="Try optimized import without stopping neo4j")
+    # Graph.js of the PLDI 2024 artifact (pldi/)
+    parser.add_argument("--pldi", action="store_true",
+                        help="Run the Graph.js of the PLDI 2024 artifact (pldi/) instead; takes only -f, -o and -s.")
 
 
 
@@ -193,4 +196,13 @@ def run_graph_js(file_path, output_path, query_type, with_types=False, generate_
 if __name__ == "__main__":
     # Parse arguments
     args = parse_arguments()
+    if args.pldi:
+        if args.exploit or args.with_types or args.dirty or args.optimized or args.query_type != "bottom_up_greedy":
+            sys.exit("--pldi takes only -f, -o and -s.")
+        pldi_cmd = [sys.executable, str(project_dir / "pldi" / "graphjs.py"), "-f", args.file]
+        if args.output is not None:
+            pldi_cmd += ["-o", args.output]
+        if args.silent:
+            pldi_cmd.append("-s")
+        os.execv(sys.executable, pldi_cmd)
     run_graph_js(args.file, args.output, args.query_type, args.with_types, args.exploit, args.silent, args.dirty, args.optimized)

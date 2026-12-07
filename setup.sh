@@ -21,3 +21,6 @@ pip3 install -r ./requirements.txt
 
 # Install npm dependencies and compile typescript code
 (cd ./parser && npm install && npx tsc)
+
+# The Graph.js of the PLDI 2024 artifact (--pldi); --ignore-scripts skips its preinstall "npm i -g typescript", npx tsc builds it
+(cd ./pldi/parser && npm install --ignore-scripts && npx tsc)

@@ -149,6 +149,18 @@ graphjs-results
 └── taint_summary_detection.json (detection results)
 ```
 
+### The PLDI 2024 artifact's Graph.js (`--pldi`)
+
+`pldi/` holds the Graph.js of the PLDI 2024 paper's artifact ([doi:10.5281/zenodo.10936488](https://doi.org/10.5281/zenodo.10936488)),
+as its Docker image has it, with one change: the Neo4j port its queries connect to comes from `GRAPHJS_BOLT_PORT`
+(7687 without it). `setup.sh` builds its parser. To run it:
+
+```bash
+./graphjs --pldi -f <file_to_analyze> [-o <output>] [-s]
+```
+
+It takes one `.js` file, the options `-f`, `-o` and `-s`, and a local Neo4j, as in the artifact.
+
 ---
 
 ## Reusability
