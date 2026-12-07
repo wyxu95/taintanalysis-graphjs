@@ -16,6 +16,22 @@ if "PYTHONPATH" not in os.environ:
     os.environ["PYTHONPATH"] = ""
 os.environ["PYTHONPATH"] += os.pathsep + str(project_dir)
 
+# --pldi: run the Graph.js of the PLDI 2024 artifact (pldi/) instead, before the imports below, which need a newer
+# Python (3.11) than the artifact's (3.10)
+if "--pldi" in sys.argv[1:]:
+    pldi_parser = argparse.ArgumentParser(prog="graphjs --pldi")
+    pldi_parser.add_argument("--pldi", action="store_true")
+    pldi_parser.add_argument("-f", "--file", type=str, required=True)
+    pldi_parser.add_argument("-o", "--output", type=str)
+    pldi_parser.add_argument("-s", "--silent", action="store_true")
+    pldi_args = pldi_parser.parse_args()
+    pldi_cmd = [sys.executable, str(project_dir / "pldi" / "graphjs.py"), "-f", pldi_args.file]
+    if pldi_args.output is not None:
+        pldi_cmd += ["-o", pldi_args.output]
+    if pldi_args.silent:
+        pldi_cmd.append("-s")
+    os.execv(sys.executable, pldi_cmd)
+
 import detection.neo4j_import.neo4j_management as neo4j_management
 import detection.neo4j_import.utils.timers as timers
 import detection.run as detection
@@ -196,13 +212,4 @@ def run_graph_js(file_path, output_path, query_type, with_types=False, generate_
 if __name__ == "__main__":
     # Parse arguments
     args = parse_arguments()
-    if args.pldi:
-        if args.exploit or args.with_types or args.dirty or args.optimized or args.query_type != "bottom_up_greedy":
-            sys.exit("--pldi takes only -f, -o and -s.")
-        pldi_cmd = [sys.executable, str(project_dir / "pldi" / "graphjs.py"), "-f", args.file]
-        if args.output is not None:
-            pldi_cmd += ["-o", args.output]
-        if args.silent:
-            pldi_cmd.append("-s")
-        os.execv(sys.executable, pldi_cmd)
     run_graph_js(args.file, args.output, args.query_type, args.with_types, args.exploit, args.silent, args.dirty, args.optimized)
