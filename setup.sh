@@ -22,5 +22,7 @@ pip3 install -r ./requirements.txt
 # Install npm dependencies and compile typescript code
 (cd ./parser && npm install && npx tsc)
 
-# The Graph.js of the PLDI 2024 artifact (--pldi); --ignore-scripts skips its preinstall "npm i -g typescript", npx tsc builds it
-(cd ./pldi/parser && npm install --ignore-scripts && npx tsc)
+# The Graph.js of the PLDI 2024 artifact (--pldi). Its preinstall installs the latest TypeScript globally, which was
+# 5.4.2 when the artifact's image was built (2024-03-12): --ignore-scripts skips it, and TypeScript 5.4.2 builds
+# parser/built the same, byte for byte, as in the image
+(cd ./pldi/parser && npm install --ignore-scripts && npx -y -p typescript@5.4.2 tsc)
