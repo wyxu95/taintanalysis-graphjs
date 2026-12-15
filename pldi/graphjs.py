@@ -33,6 +33,12 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     # Local or containerized mode (neo4j queries)
     parser.add_argument("-d", "--docker", action="store_true",
                         help="Query mode - executes neo4j in a docker container instead of running locally.")
+    # Sources and sinks
+    parser.add_argument("--config", type=str, default=constants.CONFIG_FILE,
+                        help="Path to the configuration file with the sources and sinks.")
+    # Graph.js+
+    parser.add_argument("--plus", action="store_true",
+                        help="Analyze syntax after ES2017, ES modules and await.")
 
 
 def parse_arguments():
@@ -59,16 +65,18 @@ def check_arguments(file_path, output_path, graph_output, run_output):
     os.mkdir(run_output)  # Create run output folder (neo4j stats)
 
 
-def build_graphjs_cmd(file_path, graph_output, silent=True):
+def build_graphjs_cmd(file_path, graph_output, silent=True, config_path=constants.CONFIG_FILE, plus=False):
     # os.system(f"tsc --project {parser_main_path}")  # Make sure graphjs is in the latest compiled version
     abs_input_file = os.path.abspath(file_path)  # Get absolute input file
+    options = f" -c {os.path.abspath(config_path)}" + (" --plus" if plus else "")
+    node_options = "--stack-size=7000 " if plus else ""  # of the 8 MB that the system gives; 1 MB without it
     if silent:
-        return ["node", f"{mdg_generator_path} -f {abs_input_file} -o {graph_output} --csv --silent"]
+        return ["node", f"{node_options}{mdg_generator_path} -f {abs_input_file} -o {graph_output} --csv --silent{options}"]
     else:
-        return ["node", f"{mdg_generator_path} -f {abs_input_file} -o {graph_output} --csv --silent --graph --i=AST"]
+        return ["node", f"{node_options}{mdg_generator_path} -f {abs_input_file} -o {graph_output} --csv --silent --graph --i=AST{options}"]
 
 
-def run_queries(file_path, graph_path, run_path, summary_path, time_path, docker_mode):
+def run_queries(file_path, graph_path, run_path, summary_path, time_path, docker_mode, config_path):
     if not precheck.may_match(graph_path):
         print("[INFO] The graph lacks the edges that the queries require: no vulnerabilities detected.")
         query_utils.save_output([], summary_path)
@@ -87,10 +95,11 @@ def run_queries(file_path, graph_path, run_path, summary_path, time_path, docker
     print("[STEP 3] Queries: Traversing Graph...")
     detection.traverse_graph(file_path,
                              summary_path,
-                             time_path)
+                             time_path,
+                             config_path=config_path)
 
 
-def run_graph_js(file_path, output_path, docker_mode=False, silent=True):
+def run_graph_js(file_path, output_path, docker_mode=False, silent=True, config_path=constants.CONFIG_FILE, plus=False):
     # Get absolute paths
     file_path = os.path.abspath(file_path)
     # Generate default output path
@@ -106,7 +115,7 @@ def run_graph_js(file_path, output_path, docker_mode=False, silent=True):
     check_arguments(file_path, output_path, graph_output, run_output)
 
     # Build MDG
-    graphjs_cmd = build_graphjs_cmd(file_path, graph_output, silent)
+    graphjs_cmd = build_graphjs_cmd(file_path, graph_output, silent, config_path, plus)
     print("[STEP 1] MDG: Generating...")
     start_time = timers.start_timer()
     utils.launch_process(graphjs_cmd[0], graphjs_cmd[1])
@@ -115,11 +124,11 @@ def run_graph_js(file_path, output_path, docker_mode=False, silent=True):
 
     # Execute Graph Traversals (Queries)
     print("[STEP 2] Queries: Importing the graph...")
-    run_queries(file_path, graph_output, run_output, summary_path, time_output, docker_mode)
+    run_queries(file_path, graph_output, run_output, summary_path, time_output, docker_mode, config_path)
     print("[STEP 3] Queries: Completed.")
 
 
 if __name__ == "__main__":
     # Parse arguments
     args = parse_arguments()
-    run_graph_js(args.file, args.output, args.docker, args.silent)
+    run_graph_js(args.file, args.output, args.docker, args.silent, args.config, args.plus)

@@ -24,12 +24,18 @@ if "--pldi" in sys.argv[1:]:
     pldi_parser.add_argument("-f", "--file", type=str, required=True)
     pldi_parser.add_argument("-o", "--output", type=str)
     pldi_parser.add_argument("-s", "--silent", action="store_true")
+    pldi_parser.add_argument("--config", type=str)
+    pldi_parser.add_argument("--plus", action="store_true")
     pldi_args = pldi_parser.parse_args()
     pldi_cmd = [sys.executable, str(project_dir / "pldi" / "graphjs.py"), "-f", pldi_args.file]
     if pldi_args.output is not None:
         pldi_cmd += ["-o", pldi_args.output]
     if pldi_args.silent:
         pldi_cmd.append("-s")
+    if pldi_args.config is not None:
+        pldi_cmd += ["--config", pldi_args.config]
+    if pldi_args.plus:
+        pldi_cmd.append("--plus")
     os.execv(sys.executable, pldi_cmd)
 
 import detection.neo4j_import.neo4j_management as neo4j_management

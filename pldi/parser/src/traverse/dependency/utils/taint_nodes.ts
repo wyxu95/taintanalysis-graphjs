@@ -31,6 +31,7 @@ export function checkIfSink(calleeName: string, functionName: string, context: n
             const sinkVariableName: string | undefined = trackers.checkVariableMap(sinkReference)
             sinkName = sinkVariableName ? sinkVariableName.split('.')[1] : functionName;
             packageName = sinkVariableName?.split('.')[0] ?? "";
+            if (config.plus && sinkVariableName) [packageName, sinkName] = splitName(sinkVariableName);
         }
     } else if (callASTNode.obj.type === "MemberExpression") {
         // sink reference checks if the function name is in fact a reference for another variable
@@ -91,6 +92,33 @@ function addFunctionSinkNode(sinkName: string, sink: FunctionSink, dependencies:
     });
 
     isSink && trackers.graphCreateSinkEdge(stmtId, sinkNode, sinkName)
+}
+
+// The package and the function of a name like fs.promises.readFile
+function splitName(name: string): [string, string] {
+    const dot = name.lastIndexOf(".");
+    return [name.slice(0, Math.max(dot, 0)), name.slice(dot + 1)];
+}
+
+// Taints what a call returns when the function is a source of type "call"
+export function checkIfCallSource(calleeName: string, functionName: string, context: number, callNode: GraphNode, returnLocation: number, stmtId: number, config: Config, trackers: DependencyTracker): void {
+    if (!config.callSources.length) return;
+    const mapped = (name: string): string | undefined => trackers.getPossibleObjectContexts(name, context)
+        .map(n => trackers.checkVariableMap(n)).find(n => n !== undefined);
+    const isMember = getASTNode(callNode, "callee").obj.type === "MemberExpression";
+    const variable = isMember ? undefined : mapped(functionName);
+    const [packageName, name] = variable ? splitName(variable) : [isMember ? mapped(calleeName) ?? calleeName : calleeName, functionName];
+    if (config.callSources.some(s => s.source === name && s.packages.some(p => p.package === packageName))) {
+        trackers.addTaintedNodeEdge(returnLocation, stmtId, -1);
+    }
+}
+
+// Whether the property `propName` of the variable `objName` is a source of type "global"
+export function isGlobalSource(objName: string, propName: string, context: number, config: Config, trackers: DependencyTracker): boolean {
+    const sources = config.globalSources.filter(s => s.source === propName);
+    if (!sources.length) return false;
+    const variable = trackers.getPossibleObjectContexts(objName, context).map(n => trackers.checkVariableMap(n)).find(n => n !== undefined);
+    return sources.some(s => s.object === (variable ?? objName));
 }
 
 export function checkIfSource(propertyLocations: number[], config: Config, trackers: DependencyTracker, stmtId: number, prop: GraphNode): void {

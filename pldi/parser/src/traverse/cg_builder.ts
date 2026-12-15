@@ -26,6 +26,8 @@ function buildCallGraph(pdgGraph: Graph, functionContexts: FContexts, origConfig
     }
 
     function addToConfigME(propName: string, objName: string, id: string, origConfig: Config): Config {
+        // Nothing to add: no copy of the config, which is long with --config
+        if (origConfig.plus && ![...origConfig.functions, ...origConfig.packagesSinks].some(s => s.sink === propName)) return origConfig;
         const newConfig: Config = copyObj(origConfig);
         const functionSinks = newConfig.functions.filter(s => s.sink === propName);
         const packageSinks = newConfig.packagesSinks.filter(s => s.sink === propName);
@@ -54,6 +56,8 @@ function buildCallGraph(pdgGraph: Graph, functionContexts: FContexts, origConfig
     }
 
     function addToConfigID(idName: string, varName: string, origConfig: Config): Config {
+        // Nothing to add: no copy of the config, which is long with --config
+        if (origConfig.plus && !origConfig.functions.some(s => s.sink === idName)) return origConfig;
         const newConfig: Config = copyObj(origConfig);
         const functionSinks = newConfig.functions.filter(s => s.sink === idName);
 

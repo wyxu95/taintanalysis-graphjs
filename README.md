@@ -166,6 +166,37 @@ as its Docker image has it, with three changes that keep its detections:
 
 It takes one `.js` file, the options `-f`, `-o` and `-s`, and a local Neo4j, as in the artifact.
 
+#### Graph.js+ (`--plus`, `--config`)
+
+```bash
+./graphjs --pldi --plus --config <config.json> -f <file_to_analyze> [-o <output>] [-s]
+```
+
+`--plus` analyzes code that the artifact's parser rejects or doesn't follow. Without it the parser writes the same graph
+as the artifact's.
+- **Syntax:** esprima 4 parses a file first, as a module and then as a script. `@babel/parser` parses what it rejects:
+  ES2018 and later, JSX, Flow. The syntax tree is rewritten into ES2017, with the positions of the file
+  (`pldi/parser/src/plus/`; `modernize.js` and `babel-lower.js` are FAST+'s, 718ee51).
+- **Code forms:** `await e`, `import` and `export`, `import("m")`, patterns with other names, defaults or patterns inside,
+  and the calls of modules in compiled code (`(0, m.f)(e)`, `m.default.f(e)`) are rewritten into forms that the analysis
+  follows (`modern.ts`).
+- **Graph files:** names with quotes and literals over several lines are written so that Neo4j reads them.
+- **Time:** the analysis copies and merges its state faster, with the same graph.
+
+`--config` takes a file in the format of `pldi/config.json`, which is the default. Two more types of sources:
+
+| source | meaning |
+|---|---|
+| `{"source": "argv", "type": "global", "object": "process"}` | the property of the global variable or module |
+| `{"source": "readFileSync", "type": "call", "packages": [{"package": "fs"}]}` | what a call of the function returns |
+
+`pldi/plus/sources.json` holds the sources of each category (`commandargs`, `environment`, `file`, `stdin`, `remote`,
+`ghaction`, `vsplugin`, named as in jelly-taint), to be added to the `sources` of a config. The parameters of all functions
+stay sources in every config: Graph.js analyzes one file at a time, so a value from another file is only seen as a
+parameter.
+
+`docs/pldi/empty-graphs.md` counts the files that the artifact's parser rejects.
+
 ---
 
 ## Reusability

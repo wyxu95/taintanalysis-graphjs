@@ -15,6 +15,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@babel/parser": "7.29.13",
     "dotenv": "^16.4.4",
     "escodegen": "^2.0.0",
     "eslint-plugin-prettier": "^4.2.1",
