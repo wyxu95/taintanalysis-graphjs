@@ -1,0 +1,2334 @@
+{
+ "syntax and modules": {
+  "fs.readFile": {
+   "code": [
+    "const fs=require('fs');",
+    "module.exports=function(u){ fs.readFile(u,()=>{}) };"
+   ],
+   "expected": "report"
+  },
+  "fs.appendFile": {
+   "code": [
+    "const fs=require('fs');",
+    "module.exports=function(u){ fs.appendFile(u,'x',()=>{}) };"
+   ],
+   "expected": "report"
+  },
+  "fs.rename arg 2": {
+   "code": [
+    "const fs=require('fs');",
+    "module.exports=function(u){ fs.rename('a',u,()=>{}) };"
+   ],
+   "expected": "report"
+  },
+  "require('fs').unlink": {
+   "code": [
+    "module.exports=function(u){ require('fs').unlink(u,()=>{}) };"
+   ],
+   "expected": "report"
+  },
+  "node:fs": {
+   "code": [
+    "const fs=require('node:fs');",
+    "module.exports=function(u){ fs.readFile(u,()=>{}) };"
+   ],
+   "expected": "report"
+  },
+  "{readFile} of fs": {
+   "code": [
+    "const {readFile}=require('fs');",
+    "module.exports=function(u){ readFile(u,()=>{}) };"
+   ],
+   "expected": "report"
+  },
+  "{readFile: rf} of fs": {
+   "code": [
+    "const {readFile: rf}=require('fs');",
+    "module.exports=function(u){ rf(u,()=>{}) };"
+   ],
+   "expected": "report"
+  },
+  "{readFile} of node:fs": {
+   "code": [
+    "const {readFile}=require('node:fs');",
+    "module.exports=function(u){ readFile(u,()=>{}) };"
+   ],
+   "expected": "report"
+  },
+  "const rf=fs.readFile": {
+   "code": [
+    "const fs=require('fs');",
+    "const rf=fs.readFile;",
+    "module.exports=function(u){ rf(u,()=>{}) };"
+   ],
+   "expected": "report"
+  },
+  "fs.promises.readFile": {
+   "code": [
+    "const fs=require('fs');",
+    "module.exports=function(u){ return fs.promises.readFile(u) };"
+   ],
+   "expected": "report"
+  },
+  "const fsp=fs.promises": {
+   "code": [
+    "const fs=require('fs');",
+    "const fsp=fs.promises;",
+    "module.exports=function(u){ return fsp.readFile(u) };"
+   ],
+   "expected": "report"
+  },
+  "const fsp=require('fs').promises": {
+   "code": [
+    "const fsp=require('fs').promises;",
+    "module.exports=function(u){ return fsp.readFile(u) };"
+   ],
+   "expected": "report"
+  },
+  "{promises: fsp} of fs": {
+   "code": [
+    "const {promises: fsp}=require('fs');",
+    "module.exports=function(u){ return fsp.readFile(u) };"
+   ],
+   "expected": "report"
+  },
+  "{readFile} of require('fs').promises": {
+   "code": [
+    "const {readFile}=require('fs').promises;",
+    "module.exports=function(u){ return readFile(u) };"
+   ],
+   "expected": "report"
+  },
+  "require('fs/promises')": {
+   "code": [
+    "const fsp=require('fs/promises');",
+    "module.exports=function(u){ return fsp.readFile(u) };"
+   ],
+   "expected": "report"
+  },
+  "{readFile} of fs/promises": {
+   "code": [
+    "const {readFile}=require('fs/promises');",
+    "module.exports=function(u){ return readFile(u) };"
+   ],
+   "expected": "report"
+  },
+  "await fsp.readFile in async": {
+   "code": [
+    "const fsp=require('fs/promises');",
+    "module.exports=async function(u){ const d=await fsp.readFile(u); return d };"
+   ],
+   "expected": "report"
+  },
+  "fs-extra": {
+   "code": [
+    "const fs=require('fs-extra');",
+    "module.exports=function(u){ return fs.readFile(u) };"
+   ],
+   "expected": "report"
+  },
+  "graceful-fs": {
+   "code": [
+    "const fs=require('graceful-fs');",
+    "module.exports=function(u){ fs.writeFileSync(u,'') };"
+   ],
+   "expected": "report"
+  },
+  "cp.exec": {
+   "code": [
+    "const cp=require('child_process');",
+    "module.exports=function(u){ cp.exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "node:child_process": {
+   "code": [
+    "const cp=require('node:child_process');",
+    "module.exports=function(u){ cp.exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "require('child_process').exec": {
+   "code": [
+    "const exec=require('child_process').exec;",
+    "module.exports=function(u){ exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "spawnSync": {
+   "code": [
+    "const cp=require('child_process');",
+    "module.exports=function(u){ cp.spawnSync(u) };"
+   ],
+   "expected": "report"
+  },
+  "spawn sh -c [u]": {
+   "code": [
+    "const cp=require('child_process');",
+    "module.exports=function(u){ cp.spawn('sh',['-c',u]) };"
+   ],
+   "expected": "report"
+  },
+  "fork": {
+   "code": [
+    "const cp=require('child_process');",
+    "module.exports=function(u){ cp.fork(u) };"
+   ],
+   "expected": "report"
+  },
+  "promisify(exec), {exec}": {
+   "code": [
+    "const {promisify}=require('util');",
+    "const {exec}=require('child_process');",
+    "const ex=promisify(exec);",
+    "module.exports=function(u){ return ex(u) };"
+   ],
+   "expected": "report"
+  },
+  "util.promisify(cp.exec)": {
+   "code": [
+    "const util=require('util');",
+    "const cp=require('child_process');",
+    "const ex=util.promisify(cp.exec);",
+    "module.exports=function(u){ return ex(u) };"
+   ],
+   "expected": "report"
+  },
+  "promisify(fs.readFile)": {
+   "code": [
+    "const {promisify}=require('util');",
+    "const fs=require('fs');",
+    "const rf=promisify(fs.readFile);",
+    "module.exports=function(u){ return rf(u) };"
+   ],
+   "expected": "report"
+  },
+  "promisify(require('child_process').exec)": {
+   "code": [
+    "const util=require('util');",
+    "const ex=util.promisify(require('child_process').exec);",
+    "module.exports=function(u){ return ex(u) };"
+   ],
+   "expected": "report"
+  },
+  "vm.runInThisContext": {
+   "code": [
+    "const vm=require('vm');",
+    "module.exports=function(u){ vm.runInThisContext(u) };"
+   ],
+   "expected": "report"
+  },
+  "new vm.Script": {
+   "code": [
+    "const vm=require('vm');",
+    "module.exports=function(u){ new vm.Script(u) };"
+   ],
+   "expected": "report"
+  },
+  "new Script, {Script}": {
+   "code": [
+    "const {Script}=require('vm');",
+    "module.exports=function(u){ const s=new Script(u); return s };"
+   ],
+   "expected": "report"
+  },
+  "vm.compileFunction": {
+   "code": [
+    "const vm=require('vm');",
+    "module.exports=function(u){ return vm.compileFunction(u) };"
+   ],
+   "expected": "report"
+  },
+  "eval": {
+   "code": [
+    "module.exports=function(u){ eval(u) };"
+   ],
+   "expected": "report"
+  },
+  "new Function": {
+   "code": [
+    "module.exports=function(u){ return new Function(u) };"
+   ],
+   "expected": "report"
+  },
+  "require(u)": {
+   "code": [
+    "module.exports=function(u){ return require(u) };"
+   ],
+   "expected": "report"
+  },
+  "import(u)": {
+   "code": [
+    "module.exports=function(u){ return import(u) };"
+   ],
+   "expected": "report"
+  },
+  "ESM import fs from": {
+   "code": [
+    "import fs from 'fs';",
+    "export function f(u){ fs.readFile(u,()=>{}) }"
+   ],
+   "expected": "report"
+  },
+  "ESM import * as fs": {
+   "code": [
+    "import * as fs from 'fs';",
+    "export function f(u){ fs.readFile(u,()=>{}) }"
+   ],
+   "expected": "report"
+  },
+  "ESM import {readFile}": {
+   "code": [
+    "import {readFile} from 'fs';",
+    "export function f(u){ readFile(u,()=>{}) }"
+   ],
+   "expected": "report"
+  },
+  "ESM import node:fs/promises": {
+   "code": [
+    "import {readFile} from 'node:fs/promises';",
+    "export async function f(u){ return readFile(u) }"
+   ],
+   "expected": "report"
+  },
+  "process.argv": {
+   "code": [
+    "const cp=require('child_process');",
+    "cp.exec(process.argv[2]);"
+   ],
+   "expected": "report"
+  },
+  "process.env.X": {
+   "code": [
+    "const cp=require('child_process');",
+    "cp.exec(process.env.X);"
+   ],
+   "expected": "report"
+  },
+  "readFileSync result": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "const d=fs.readFileSync('cfg');",
+    "cp.exec(d);"
+   ],
+   "expected": "report"
+  },
+  "http req.url": {
+   "code": [
+    "const http=require('http');",
+    "const fs=require('fs');",
+    "http.createServer(function(req,res){ fs.readFile('.'+req.url,()=>{}) }).listen(1);"
+   ],
+   "expected": "report"
+  },
+  "http req.url, arrow": {
+   "code": [
+    "const http=require('http');",
+    "const fs=require('fs');",
+    "http.createServer((req,res)=>{ fs.readFile('.'+req.url,()=>{}) }).listen(1);"
+   ],
+   "expected": "report"
+  },
+  "internal fn, constant arg": {
+   "code": [
+    "const cp=require('child_process');",
+    "function g(a){ cp.exec(a) }",
+    "g('ls');"
+   ],
+   "expected": "report"
+  },
+  "stdin on data": {
+   "code": [
+    "const cp=require('child_process');",
+    "process.stdin.on('data',function(d){ cp.exec(d) });"
+   ],
+   "expected": "report"
+  },
+  "other.argv": {
+   "code": [
+    "const cp=require('child_process');",
+    "const o=foo();",
+    "cp.exec(o.argv);"
+   ],
+   "expected": "report"
+  },
+  "async fn, no await": {
+   "code": [
+    "const cp=require('child_process');",
+    "module.exports=async function(u){ cp.exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "await cp.exec(u);": {
+   "code": [
+    "const cp=require('child_process');",
+    "module.exports=async function(u){ await cp.exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "const d=await cp.exec(u)": {
+   "code": [
+    "const cp=require('child_process');",
+    "module.exports=async function(u){ const d=await cp.exec(u); };"
+   ],
+   "expected": "report"
+  },
+  "return await": {
+   "code": [
+    "const cp=require('child_process');",
+    "module.exports=async function(u){ return await cp.exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "after const x=await g()": {
+   "code": [
+    "const cp=require('child_process');",
+    "module.exports=async function(u){ const x=await g(); cp.exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "async arrow": {
+   "code": [
+    "const cp=require('child_process');",
+    "module.exports=async (u)=>{ cp.exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "class method": {
+   "code": [
+    "const cp=require('child_process');",
+    "class A{ m(u){ cp.exec(u) } }",
+    "module.exports=A;"
+   ],
+   "expected": "report"
+  },
+  "template literal": {
+   "code": [
+    "const cp=require('child_process');",
+    "module.exports=function(u){ cp.exec(`ls ${u}`) };"
+   ],
+   "expected": "report"
+  },
+  "options.cmd": {
+   "code": [
+    "const cp=require('child_process');",
+    "module.exports=function(o){ cp.exec(o.cmd) };"
+   ],
+   "expected": "report"
+  },
+  "argv[2] direct": {
+   "code": [
+    "const cp=require('child_process');",
+    "cp.exec(process.argv[2]);"
+   ],
+   "expected": "report"
+  },
+  "const a=process.argv": {
+   "code": [
+    "const cp=require('child_process');",
+    "const a=process.argv;",
+    "cp.exec(a[2]);"
+   ],
+   "expected": "report"
+  },
+  "argv.slice(2)": {
+   "code": [
+    "const cp=require('child_process');",
+    "const a=process.argv.slice(2);",
+    "cp.exec(a[0]);"
+   ],
+   "expected": "report"
+  },
+  "process=require('process')": {
+   "code": [
+    "const cp=require('child_process');",
+    "const process=require('process');",
+    "const a=process.argv;",
+    "cp.exec(a[2]);"
+   ],
+   "expected": "report"
+  },
+  "require('yargs').argv": {
+   "code": [
+    "const cp=require('child_process');",
+    "const a=require('yargs').argv;",
+    "cp.exec(a.x);"
+   ],
+   "expected": "report"
+  },
+  "argv in a function": {
+   "code": [
+    "const cp=require('child_process');",
+    "function main(){ const a=process.argv; cp.exec(a[2]) }",
+    "main();"
+   ],
+   "expected": "report"
+  },
+  "object spread": {
+   "code": [
+    "const cp=require('child_process');",
+    "const o={...{a:1}};",
+    "module.exports=function(u){ cp.exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "optional chaining": {
+   "code": [
+    "const cp=require('child_process');",
+    "const o=x?.y;",
+    "module.exports=function(u){ cp.exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "?? operator": {
+   "code": [
+    "const cp=require('child_process');",
+    "const o=x??1;",
+    "module.exports=function(u){ cp.exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "class field": {
+   "code": [
+    "const cp=require('child_process');",
+    "class A{ x=1 }",
+    "module.exports=function(u){ cp.exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "optional catch": {
+   "code": [
+    "const cp=require('child_process');",
+    "try{x()}catch{}",
+    "module.exports=function(u){ cp.exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "for await": {
+   "code": [
+    "const cp=require('child_process');",
+    "module.exports=async function(u){ for await (const x of y){} cp.exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "import() elsewhere": {
+   "code": [
+    "const cp=require('child_process');",
+    "const x=()=>import('y');",
+    "module.exports=function(u){ cp.exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "ESM file, require sink": {
+   "code": [
+    "import x from 'y';",
+    "const cp=require('child_process');",
+    "export function f(u){ cp.exec(u) }"
+   ],
+   "expected": "report"
+  },
+  "ESM export default fn": {
+   "code": [
+    "const cp=require('child_process');",
+    "export default function(u){ cp.exec(u) }"
+   ],
+   "expected": "report"
+  },
+  "ESM import, eval": {
+   "code": [
+    "import x from 'y';",
+    "export function f(u){ eval(u) }"
+   ],
+   "expected": "report"
+  },
+  "import + module.exports": {
+   "code": [
+    "import x from 'y';",
+    "const cp=require('child_process');",
+    "module.exports=function(u){ cp.exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "export function": {
+   "code": [
+    "const cp=require('child_process');",
+    "export function f(u){ cp.exec(u) }"
+   ],
+   "expected": "report"
+  },
+  "export const f=": {
+   "code": [
+    "const cp=require('child_process');",
+    "export const f=function(u){ cp.exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "function f; export {f}": {
+   "code": [
+    "const cp=require('child_process');",
+    "function f(u){ cp.exec(u) }",
+    "export {f};"
+   ],
+   "expected": "report"
+  },
+  "export default f": {
+   "code": [
+    "const cp=require('child_process');",
+    "function f(u){ cp.exec(u) }",
+    "export default f;"
+   ],
+   "expected": "report"
+  },
+  "import cp, CJS export": {
+   "code": [
+    "import cp from 'child_process';",
+    "module.exports=function(u){ cp.exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "import {exec}, CJS export": {
+   "code": [
+    "import {exec} from 'child_process';",
+    "module.exports=function(u){ exec(u) };"
+   ],
+   "expected": "report"
+  },
+  "import {exec}, export {f}": {
+   "code": [
+    "import {exec} from 'child_process';",
+    "function f(u){ exec(u) }",
+    "export {f};"
+   ],
+   "expected": "report"
+  },
+  "process=require('process'); process.env.X": {
+   "code": [
+    "const cp=require('child_process');",
+    "const process=require('process');",
+    "cp.exec(process.env.X);"
+   ],
+   "expected": "report"
+  },
+  "{env}=require('process')": {
+   "code": [
+    "const cp=require('child_process');",
+    "const {env}=require('process');",
+    "cp.exec(env.X);"
+   ],
+   "expected": "report"
+  },
+  "unrelated o.env": {
+   "code": [
+    "const cp=require('child_process');",
+    "const o=foo();",
+    "cp.exec(o.env);"
+   ],
+   "expected": "nothing"
+  },
+  "constant arg of internal function": {
+   "code": [
+    "const cp=require('child_process');",
+    "function g(a){ cp.exec(a) }",
+    "g('ls');"
+   ],
+   "expected": "report"
+  },
+  "fetch result": {
+   "code": [
+    "const cp=require('child_process');",
+    "fetch('http://x').then(function(r){ cp.exec(r) });"
+   ],
+   "expected": "report"
+  },
+  "axios await result": {
+   "code": [
+    "const cp=require('child_process');",
+    "async function m(){ const r=await axios.get('x'); cp.exec(r.data) }",
+    "m();"
+   ],
+   "expected": "nothing"
+  },
+  "fs.readFile callback data": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "fs.readFile('c',function(e,d){ cp.exec(d) });"
+   ],
+   "expected": "report"
+  },
+  "rl.question callback": {
+   "code": [
+    "const cp=require('child_process');",
+    "rl.question('?',(a)=>{ cp.exec(a) });"
+   ],
+   "expected": "report"
+  },
+  "named inner fn": {
+   "code": [
+    "const cp=require('child_process');",
+    "function o(){ function g(x){ cp.exec(x) } g('a') }"
+   ],
+   "expected": "report"
+  },
+  "anonymous inner callback": {
+   "code": [
+    "const cp=require('child_process');",
+    "function o(){ foo(function(x){ cp.exec(x) }) }"
+   ],
+   "expected": "report"
+  },
+  "inner arrow callback": {
+   "code": [
+    "const cp=require('child_process');",
+    "function o(){ foo((x)=>{ cp.exec(x) }) }"
+   ],
+   "expected": "report"
+  },
+  "[].forEach callback, constants": {
+   "code": [
+    "const cp=require('child_process');",
+    "['a'].forEach(function(x){ cp.exec(x) });"
+   ],
+   "expected": "report"
+  },
+  "not exported, never called": {
+   "code": [
+    "const cp=require('child_process');",
+    "function g(x){ cp.exec(x) }"
+   ],
+   "expected": "report"
+  },
+  "this.x in a method": {
+   "code": [
+    "const cp=require('child_process');",
+    "class A{ constructor(x){this.x=x} m(){ cp.exec(this.x) } }"
+   ],
+   "expected": "report"
+  },
+  "arguments[0]": {
+   "code": [
+    "const cp=require('child_process');",
+    "module.exports=function(){ cp.exec(arguments[0]) };"
+   ],
+   "expected": "report"
+  },
+  "core.getInput": {
+   "code": [
+    "const cp=require('child_process');",
+    "const core=require('@actions/core');",
+    "cp.exec(core.getInput('x'));"
+   ],
+   "expected": "report"
+  },
+  "import * as core; await exec": {
+   "code": [
+    "import * as core from '@actions/core';",
+    "import {exec} from 'child_process';",
+    "await exec(core.getInput('x'));"
+   ],
+   "expected": "report"
+  },
+  "github.context.payload": {
+   "code": [
+    "const cp=require('child_process');",
+    "const g=require('@actions/github');",
+    "cp.exec(g.context.payload.issue.title);"
+   ],
+   "expected": "report"
+  },
+  "vscode getConfiguration().get": {
+   "code": [
+    "const cp=require('child_process');",
+    "const vscode=require('vscode');",
+    "function a(){ const p=vscode.workspace.getConfiguration('x').get('p'); cp.exec(p) }"
+   ],
+   "expected": "report"
+  },
+  "JSON.parse(readFileSync)": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "const c=JSON.parse(fs.readFileSync('c'));",
+    "cp.exec(c.cmd);"
+   ],
+   "expected": "report"
+  },
+  "await fs.promises.readFile source": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "async function a(){ const c=await fs.promises.readFile('c'); cp.exec(c) }"
+   ],
+   "expected": "report"
+  },
+  "fetch, res.text()": {
+   "code": [
+    "const cp=require('child_process');",
+    "async function a(){ const r=await fetch('u'); const t=await r.text(); cp.exec(t) }"
+   ],
+   "expected": "report"
+  },
+  "env in template": {
+   "code": [
+    "const cp=require('child_process');",
+    "cp.exec(`ls ${process.env.X}`);"
+   ],
+   "expected": "report"
+  },
+  "process.stdin.read()": {
+   "code": [
+    "const cp=require('child_process');",
+    "const d=process.stdin.read();",
+    "cp.exec(d);"
+   ],
+   "expected": "report"
+  },
+  "const {a}=process.env": {
+   "code": [
+    "const cp=require('child_process');",
+    "const {A}=process.env;",
+    "cp.exec(A);"
+   ],
+   "expected": "report"
+  },
+  "private field": {
+   "code": [
+    "const cp=require('child_process');",
+    "class A{ #x=1; m(u){ cp.exec(u) } }"
+   ],
+   "expected": "report"
+  },
+  "async generator": {
+   "code": [
+    "const cp=require('child_process');",
+    "async function* g(u){ await cp.exec(u); yield 1 }"
+   ],
+   "expected": "report"
+  },
+  "JSX": {
+   "code": [
+    "const cp=require('child_process');",
+    "function g(u){ cp.exec(u); return <a b={u}/> }"
+   ],
+   "expected": "report"
+  },
+  "export async function": {
+   "code": [
+    "import fsp from 'fs/promises';",
+    "export async function g(u){ return await fsp.readFile(u) }"
+   ],
+   "expected": "report"
+  },
+  "export class": {
+   "code": [
+    "import fs,{readFile as rf} from 'node:fs';",
+    "export class A{ async m(u){ await rf(u) } }"
+   ],
+   "expected": "report"
+  },
+  "export default class": {
+   "code": [
+    "import * as cp from 'node:child_process';",
+    "export default class { m(u){ cp.exec(u) } }"
+   ],
+   "expected": "report"
+  },
+  "cp?.exec(u)": {
+   "code": [
+    "const cp=require('child_process');",
+    "function g(u){ cp?.exec(u) }"
+   ],
+   "expected": "report"
+  },
+  "constant": {
+   "code": [
+    "const cp=require('child_process');",
+    "cp.exec('ls');"
+   ],
+   "expected": "nothing"
+  },
+  "readFileSync local": {
+   "code": [
+    "const cp=require('child_process');",
+    "const my={readFileSync(){return 1}};",
+    "cp.exec(my.readFileSync('x'));"
+   ],
+   "expected": "nothing"
+  },
+  "(0, cp.exec)(u)": {
+   "code": [
+    "const cp=require('child_process');",
+    "function g(u){ (0, cp.exec)(u) }"
+   ],
+   "expected": "report"
+  },
+  "interop default": {
+   "code": [
+    "function i(e){ return e && e.__esModule ? e : {default: e} }",
+    "var cp__default = /*#__PURE__*/i(require('child_process'));",
+    "function g(u){ cp__default.default.exec(u) }"
+   ],
+   "expected": "report"
+  },
+  "interop ['default']": {
+   "code": [
+    "var cp=require('child_process');",
+    "var cp__default = i(cp);",
+    "function g(u){ cp__default['default'].exec(u) }"
+   ],
+   "expected": "report"
+  },
+  "param {a}={}": {
+   "code": [
+    "const cp=require('child_process');",
+    "function g({a}={}){ cp.exec(a) }"
+   ],
+   "expected": "report"
+  },
+  "param {a:b}": {
+   "code": [
+    "const cp=require('child_process');",
+    "const g=({a:b})=>cp.exec(b);"
+   ],
+   "expected": "report"
+  },
+  "param {a:{b}}": {
+   "code": [
+    "const cp=require('child_process');",
+    "class A{ m({a:{b}}){ cp.exec(b) } }"
+   ],
+   "expected": "report"
+  },
+  "param {a=1}": {
+   "code": [
+    "const cp=require('child_process');",
+    "function g({a=1}){ cp.exec(a) }"
+   ],
+   "expected": "report"
+  },
+  "nested const": {
+   "code": [
+    "const cp=require('child_process');",
+    "function g(o){ const {a:{b=2},...r}=o; cp.exec(b) }"
+   ],
+   "expected": "report"
+  },
+  "rest of const": {
+   "code": [
+    "const cp=require('child_process');",
+    "function g(o){ const {a,...r}=o; cp.exec(r.x) }"
+   ],
+   "expected": "report"
+  },
+  "for of {a}": {
+   "code": [
+    "const cp=require('child_process');",
+    "function g(o){ for (const {a} of o) cp.exec(a) }"
+   ],
+   "expected": "report"
+  },
+  "for of x, x.a": {
+   "code": [
+    "const cp=require('child_process');",
+    "function g(o){ for (const x of o) cp.exec(x.a) }"
+   ],
+   "expected": "report"
+  },
+  "for of x, stock style": {
+   "code": [
+    "const cp=require('child_process');",
+    "function g(o){ for (const x of o) { const v=x.a; cp.exec(v) } }"
+   ],
+   "expected": "report"
+  },
+  "if ({a}=o) body": {
+   "code": [
+    "const cp=require('child_process');",
+    "function g(o){ let a; if(o) ({a}=o); cp.exec(a) }"
+   ],
+   "expected": "report"
+  },
+  "for of x": {
+   "code": [
+    "const cp=require('child_process');",
+    "function g(o){ for (const a of o) cp.exec(a) }"
+   ],
+   "expected": "report"
+  },
+  "assign ({a}=o)": {
+   "code": [
+    "const cp=require('child_process');",
+    "function g(o){ let a; ({a}=o); cp.exec(a) }"
+   ],
+   "expected": "report"
+  },
+  "sloppy package": {
+   "code": [
+    "const cp=require('child_process');",
+    "function g(package){ cp.exec(package) }"
+   ],
+   "expected": "report"
+  },
+  "string key": {
+   "code": [
+    "const cp=require('child_process');",
+    "function g(o){ const {'a-b':x}=o; cp.exec(x) }"
+   ],
+   "expected": "report"
+  }
+ },
+ "native functions": {
+  "push": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const a=['ls']; a.push(x); cp.spawn('sh',a) }"
+   ],
+   "expected": "report"
+  },
+  "unshift": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const a=['ls']; a.unshift(x); cp.exec(a.join(' ')) }"
+   ],
+   "expected": "report"
+  },
+  "splice": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const a=['ls']; a.splice(0,0,x); cp.exec(a.join(' ')) }"
+   ],
+   "expected": "report"
+  },
+  "push in loop": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const a=[]; for(const y of x){ a.push(y) } cp.spawn('ls',a) }"
+   ],
+   "expected": "report"
+  },
+  "push in if": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const a=[]; if(x){ a.push('-f',x) } cp.spawn('ls',a) }"
+   ],
+   "expected": "report"
+  },
+  "push in forEach": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const a=[]; x.forEach(y=>{ a.push(y) }); cp.spawn('ls',a) }"
+   ],
+   "expected": "report"
+  },
+  "fill": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const a=new Array(3); a.fill(x); cp.spawn('ls',a) }"
+   ],
+   "expected": "report"
+  },
+  "concat arg": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const a=['ls'].concat(x); cp.spawn('ls',a) }"
+   ],
+   "expected": "report"
+  },
+  "array literal": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const a=['ls',x]; cp.spawn('ls',a) }"
+   ],
+   "expected": "report"
+  },
+  "spread array": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.spawn('ls',[...x,'a']) }"
+   ],
+   "expected": "report"
+  },
+  "Map.set/get": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const m=new Map(); m.set('a',x); cp.exec(m.get('a')) }"
+   ],
+   "expected": "report"
+  },
+  "Set.add": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const m=new Set(); m.add(x); cp.exec([...m].join(' ')) }"
+   ],
+   "expected": "report"
+  },
+  "new Map(x)": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const m=new Map(x); cp.exec(m.get('a')) }"
+   ],
+   "expected": "report"
+  },
+  "Object.assign target": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const o={}; Object.assign(o,x); cp.exec(o.c) }"
+   ],
+   "expected": "report"
+  },
+  "Object.defineProperty": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const o={}; Object.defineProperty(o,'c',{value:x}); cp.exec(o.c) }"
+   ],
+   "expected": "missed"
+  },
+  "Object.keys": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ for(const k of Object.keys(x)){ cp.exec(k) } }"
+   ],
+   "expected": "report"
+  },
+  "Object.entries": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ for(const [k,v] of Object.entries(x)){ cp.exec(k+v) } }"
+   ],
+   "expected": "report"
+  },
+  "o.c=x": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const o={}; o.c=x; cp.exec(o.c) }"
+   ],
+   "expected": "report"
+  },
+  "o[k]=x": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const o={}; const k=foo(); o[k]=x; cp.exec(o.c) }"
+   ],
+   "expected": "report"
+  },
+  "a[0]=x": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const a=[]; a[0]=x; cp.spawn('ls',a) }"
+   ],
+   "expected": "report"
+  },
+  "JSON round trip": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec(JSON.parse(JSON.stringify(x)).c) }"
+   ],
+   "expected": "report"
+  },
+  "String()": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec(String(x)) }"
+   ],
+   "expected": "report"
+  },
+  "toString": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec(x.toString()) }"
+   ],
+   "expected": "report"
+  },
+  "+=": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ let s='a'; s+=x; cp.exec(s) }"
+   ],
+   "expected": "report"
+  },
+  "tagged raw": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec(String.raw`ls ${x}`) }"
+   ],
+   "expected": "report"
+  },
+  "replace value": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec('ls A'.replace('A',x)) }"
+   ],
+   "expected": "report"
+  },
+  "replace fn": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec('ls A'.replace('A',()=>x)) }"
+   ],
+   "expected": "missed"
+  },
+  "Buffer.from": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec(Buffer.from(x).toString()) }"
+   ],
+   "expected": "report"
+  },
+  "Buffer.concat": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec(Buffer.concat([x]).toString()) }"
+   ],
+   "expected": "report"
+  },
+  "util.format": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec(util.format('ls %s',x)) }"
+   ],
+   "expected": "report"
+  },
+  "path.resolve": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ fs.readFileSync(path.resolve('a',x)) }"
+   ],
+   "expected": "report"
+  },
+  "path.parse": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ fs.readFileSync(path.parse(x).name) }"
+   ],
+   "expected": "report"
+  },
+  "new URL": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const u=new URL(x); fs.readFileSync(u.pathname) }"
+   ],
+   "expected": "report"
+  },
+  "url.parse": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const u=require('url').parse(x); fs.readFileSync(u.pathname) }"
+   ],
+   "expected": "report"
+  },
+  "querystring": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec(require('querystring').parse(x).c) }"
+   ],
+   "expected": "report"
+  },
+  "URLSearchParams": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec(new URLSearchParams(x).get('c')) }"
+   ],
+   "expected": "report"
+  },
+  "decodeURIComponent": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec(decodeURIComponent(x)) }"
+   ],
+   "expected": "report"
+  },
+  "map returns": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.spawn('ls',x.map(y=>'a'+y)) }"
+   ],
+   "expected": "report"
+  },
+  "map closure": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.spawn('ls',[1].map(y=>x+y)) }"
+   ],
+   "expected": "missed"
+  },
+  "reduce": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec(x.reduce((a,b)=>a+b,'')) }"
+   ],
+   "expected": "report"
+  },
+  "reduce closure": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec([1].reduce((a,b)=>a+x,'')) }"
+   ],
+   "expected": "missed"
+  },
+  "filter": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.spawn('ls',x.filter(y=>y)) }"
+   ],
+   "expected": "report"
+  },
+  "Promise.resolve then": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ Promise.resolve(x).then(y=>cp.exec(y)) }"
+   ],
+   "expected": "report"
+  },
+  "then returns closure": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ return foo().then(()=>x).then(y=>cp.exec(y)) }"
+   ],
+   "expected": "report"
+  },
+  "await then closure": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=async function(x){ const y=await foo().then(()=>x); cp.exec(y) }"
+   ],
+   "expected": "missed"
+  },
+  "new Promise resolve": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=async function(x){ const y=await new Promise(r=>{ r(x) }); cp.exec(y) }"
+   ],
+   "expected": "missed"
+  },
+  "Promise.all": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=async function(x){ const [y]=await Promise.all([x]); cp.exec(y) }"
+   ],
+   "expected": "report"
+  },
+  "util.promisify(exec)": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "const e=util.promisify(cp.exec);",
+    "module.exports=async function(x){ await e(x) }"
+   ],
+   "expected": "report"
+  },
+  "promisify named": {
+   "code": [
+    "const {exec}=require('child_process');",
+    "const {promisify}=require('util');",
+    "const e=promisify(exec);",
+    "module.exports=function(x){ return e(x) }"
+   ],
+   "expected": "report"
+  },
+  "promisify direct": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ return util.promisify(cp.exec)(x) }"
+   ],
+   "expected": "report"
+  },
+  "promisify readFile source": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "const r=util.promisify(fs.readFile);",
+    "async function a(){ const c=await r('c'); cp.exec(c) }"
+   ],
+   "expected": "report"
+  },
+  "exec.call": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec.call(null,x) }"
+   ],
+   "expected": "report"
+  },
+  "exec.apply": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec.apply(null,[x]) }"
+   ],
+   "expected": "report"
+  },
+  "bind": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "const e=cp.exec.bind(null);",
+    "module.exports=function(x){ e(x) }"
+   ],
+   "expected": "report"
+  },
+  "bind(cp)": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "const e=cp.exec.bind(cp);",
+    "module.exports=function(x){ e(x) }"
+   ],
+   "expected": "report"
+  },
+  "rest param": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(...x){ cp.exec(x[0]) }"
+   ],
+   "expected": "report"
+  },
+  "rest after": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(a,...x){ cp.spawn('ls',x) }"
+   ],
+   "expected": "report"
+  },
+  "arguments slice": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(){ const a=Array.prototype.slice.call(arguments); cp.exec(a[0]) }"
+   ],
+   "expected": "report"
+  },
+  "async iife": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=async function(x){ const r=await (async()=>{ return x })(); cp.exec(r) }"
+   ],
+   "expected": "missed"
+  },
+  "Array.from": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.spawn('ls',Array.from(x)) }"
+   ],
+   "expected": "report"
+  },
+  "sort/reverse": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.spawn('ls',x.sort().reverse()) }"
+   ],
+   "expected": "report"
+  },
+  "pop/shift": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec(x.shift()) }"
+   ],
+   "expected": "report"
+  },
+  "destructure": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ const [a,b]=x; cp.exec(b) }"
+   ],
+   "expected": "report"
+  },
+  "optional chain": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec(x?.a?.b) }"
+   ],
+   "expected": "report"
+  },
+  "nullish": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec(x??'ls') }"
+   ],
+   "expected": "report"
+  },
+  "structuredClone": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ cp.exec(structuredClone(x).c) }"
+   ],
+   "expected": "report"
+  },
+  "readline question": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "const rl=require('readline').createInterface({input:process.stdin});",
+    "rl.question('a',d=>cp.exec(d));"
+   ],
+   "expected": "report"
+  },
+  "readline for await": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "async function a(){ const rl=require('readline').createInterface({input:process.stdin}); for await(const l of rl){ cp.exec(l) } }"
+   ],
+   "expected": "report"
+  },
+  "readline/promises": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "async function a(){ const rl=require('readline/promises').createInterface({input:process.stdin}); const l=await rl.question('a'); cp.exec(l) }"
+   ],
+   "expected": "report"
+  },
+  "stdin for await": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "async function a(){ for await(const l of process.stdin){ cp.exec(l.toString()) } }"
+   ],
+   "expected": "report"
+  },
+  "{argv}=process": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "const {argv}=process;",
+    "cp.exec(argv[2]);"
+   ],
+   "expected": "report"
+  },
+  "import {argv}": {
+   "code": [
+    "import {argv} from 'node:process';",
+    "import cp from 'child_process';",
+    "cp.exec(argv[2]);"
+   ],
+   "expected": "report"
+  },
+  "require('process')": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "const p=require('process');",
+    "cp.exec(p.argv[2]);"
+   ],
+   "expected": "report"
+  },
+  "argv slice": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "const a=process.argv.slice(2);",
+    "cp.exec(a[0]);"
+   ],
+   "expected": "report"
+  },
+  "util.parseArgs": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "const {values}=util.parseArgs({args:process.argv.slice(2)});",
+    "cp.exec(values.a);"
+   ],
+   "expected": "report"
+  },
+  "globalThis.process": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "cp.exec(globalThis.process.env.A);"
+   ],
+   "expected": "report"
+  },
+  "readFileSync": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "cp.exec(fs.readFileSync('a','utf8'));"
+   ],
+   "expected": "report"
+  },
+  "readFile cb": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "fs.readFile('a',(e,d)=>{ cp.exec(d) });"
+   ],
+   "expected": "report"
+  },
+  "readdirSync": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "for(const a of fs.readdirSync('.')){ cp.exec(a) }"
+   ],
+   "expected": "report"
+  },
+  "fs.readSync": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "const b=Buffer.alloc(9);",
+    "fs.readSync(0,b);",
+    "cp.exec(b.toString());"
+   ],
+   "expected": "missed"
+  },
+  "createReadStream data": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "fs.createReadStream('a').on('data',d=>cp.exec(d));"
+   ],
+   "expected": "report"
+  },
+  "fetch json": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "async function a(){ const r=await (await fetch('u')).json(); cp.exec(r.c) }"
+   ],
+   "expected": "report"
+  },
+  "http.get": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "require('http').get('u',r=>{ let s=''; r.on('data',d=>{ s+=d }); r.on('end',()=>{ cp.exec(s) }) });"
+   ],
+   "expected": "report"
+  },
+  "closure var in event": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ let s=''; foo.on('a',()=>{ s+=x }); foo.on('b',()=>{ cp.exec(s) }) }"
+   ],
+   "expected": "report"
+  },
+  "execSync output": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "const o=cp.execSync('ls').toString();",
+    "cp.exec(o);"
+   ],
+   "expected": "missed"
+  },
+  "FileHandle.readFile": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "async function a(){ const h=await fs.promises.open('a'); const c=await h.readFile(); cp.exec(c) }"
+   ],
+   "expected": "report"
+  },
+  "FileHandle path sink": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ return fs.promises.open(x) }"
+   ],
+   "expected": "report"
+  },
+  "fs.write data": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ fs.writeSync(1,x) }"
+   ],
+   "expected": "report"
+  },
+  "new Worker eval": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ new (require('worker_threads').Worker)(x,{eval:true}) }"
+   ],
+   "expected": "report"
+  },
+  "vm.Script": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ new (require('vm').Script)(x) }"
+   ],
+   "expected": "report"
+  },
+  "setTimeout string": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ setTimeout(x,1) }"
+   ],
+   "expected": "missed"
+  },
+  "import()": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ return import(x) }"
+   ],
+   "expected": "report"
+  },
+  "class field": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "class A{ c=process.env.X; go(){ cp.exec(this.c) } }",
+    "module.exports=A;"
+   ],
+   "expected": "report"
+  },
+  "getter": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "class A{ constructor(x){ this.x=x } get y(){ return this.x } go(){ cp.exec(this.y) } }",
+    "module.exports=A;"
+   ],
+   "expected": "report"
+  },
+  "generator": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ function* g(){ yield x } for(const y of g()){ cp.exec(y) } }"
+   ],
+   "expected": "missed"
+  },
+  "vscode openTextDocument": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "const vscode=require('vscode');",
+    "async function a(){ const d=await vscode.workspace.openTextDocument('f'); cp.exec(d.getText()) }"
+   ],
+   "expected": "report"
+  },
+  "vscode activeTextEditor": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "const vscode=require('vscode');",
+    "function a(){ const e=vscode.window.activeTextEditor; cp.exec(e.document.fileName) }"
+   ],
+   "expected": "report"
+  },
+  "vscode named import": {
+   "code": [
+    "import {window,workspace} from 'vscode';",
+    "import {exec} from 'child_process';",
+    "function a(){ exec(window.activeTextEditor.document.getText()) }"
+   ],
+   "expected": "report"
+  },
+  "vscode onDidSave": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "const vscode=require('vscode');",
+    "vscode.workspace.onDidSaveTextDocument(d=>{ cp.exec(d.fileName) });"
+   ],
+   "expected": "report"
+  },
+  "vscode uri handler": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "const vscode=require('vscode');",
+    "vscode.window.registerUriHandler({handleUri(u){ cp.exec(u.query) }});"
+   ],
+   "expected": "report"
+  },
+  "vscode config inspect": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const util=require(\"util\");",
+    "const path=require(\"path\");",
+    "const vscode=require('vscode');",
+    "function a(){ const i=vscode.workspace.getConfiguration('a').inspect('b'); cp.exec(i.workspaceValue) }"
+   ],
+   "expected": "report"
+  }
+ },
+ "code structure": {
+  "arguments[0]": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "function a(){ const x=arguments[0]; cp.exec(x) }"
+   ],
+   "expected": "report"
+  },
+  "arguments direct": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "function a(){ cp.exec(arguments[0]) }"
+   ],
+   "expected": "report"
+  },
+  "internal fn called with param": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "function g(y){ cp.exec(y) }",
+    "module.exports=function(x){ g(x) }"
+   ],
+   "expected": "report"
+  },
+  "internal fn never called": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "function g(y){ cp.exec(y) }"
+   ],
+   "expected": "report"
+  },
+  "callback param": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(a,cb){ foo(a,function(err,d){ cp.exec(d) }) }"
+   ],
+   "expected": "report"
+  },
+  "map callback": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(a){ a.map(x=>cp.exec(x)) }"
+   ],
+   "expected": "report"
+  },
+  "forEach outer": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(a){ [1].forEach(x=>{ cp.exec(a) }) }"
+   ],
+   "expected": "report"
+  },
+  "promise then": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(a){ return foo(a).then(x=>{ cp.exec(x) }) }"
+   ],
+   "expected": "report"
+  },
+  "method this.x": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "class K{ constructor(d){ this.d=d } go(){ cp.exec(this.d) } }",
+    "module.exports=K"
+   ],
+   "expected": "report"
+  },
+  "method param": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "class K{ go(d){ cp.exec(d) } }",
+    "module.exports=K"
+   ],
+   "expected": "report"
+  },
+  "object method": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports={ go(d){ cp.exec(d) } }"
+   ],
+   "expected": "report"
+  },
+  "prototype method": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "function K(){}",
+    "K.prototype.go=function(d){ cp.exec(d) }",
+    "module.exports=K"
+   ],
+   "expected": "report"
+  },
+  "helper returns": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "function h(y){ return 'a'+y }",
+    "module.exports=function(x){ cp.exec(h(x)) }"
+   ],
+   "expected": "report"
+  },
+  "helper returns const": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "function h(y){ return 'a' }",
+    "module.exports=function(x){ cp.exec(h(x)) }"
+   ],
+   "expected": "nothing"
+  },
+  "helper fills object": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "function h(y,o){ o.c=y }",
+    "module.exports=function(x){ const o={}; h(x,o); cp.exec(o.c) }"
+   ],
+   "expected": "missed"
+  },
+  "options.prop": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(o){ const {cmd}=o; cp.exec(cmd) }"
+   ],
+   "expected": "report"
+  },
+  "array push join": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(o){ const a=['ls']; a.push(o); cp.exec(a.join(' ')) }"
+   ],
+   "expected": "report"
+  },
+  "path.join": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const path=require('path');",
+    "module.exports=function(o){ fs.readFile(path.join('a',o),()=>{}) }"
+   ],
+   "expected": "report"
+  },
+  "template": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(o){ cp.exec(`ls ${o}`) }"
+   ],
+   "expected": "report"
+  },
+  "async inner fn": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=async function(o){ const r=await (async()=>{ return o })(); cp.exec(r) }"
+   ],
+   "expected": "missed"
+  },
+  "default param": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(o='x'){ cp.exec(o) }"
+   ],
+   "expected": "report"
+  },
+  "rest param": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(...o){ cp.exec(o[0]) }"
+   ],
+   "expected": "report"
+  },
+  "reassigned in if": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(o){ let c='ls'; if(o){ c=o } cp.exec(c) }"
+   ],
+   "expected": "report"
+  },
+  "loop": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(o){ for(const x of o){ cp.exec(x) } }"
+   ],
+   "expected": "report"
+  },
+  "for in": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(o){ for(const x in o){ cp.exec(o[x]) } }"
+   ],
+   "expected": "report"
+  },
+  "try": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(o){ try{ cp.exec(o) }catch(e){} }"
+   ],
+   "expected": "report"
+  },
+  "self=this": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "function K(d){ const self=this; self.d=d; self.go=function(){ cp.exec(self.d) } }",
+    "module.exports=K"
+   ],
+   "expected": "report"
+  },
+  "module var": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "let c;",
+    "module.exports.set=function(x){ c=x };",
+    "module.exports.go=function(){ cp.exec(c) }"
+   ],
+   "expected": "report"
+  },
+  "server req.url": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "require('http').createServer(function(req,res){ const u=req.url; fs.readFile(__dirname+u,()=>{}) }).listen(1)"
+   ],
+   "expected": "report"
+  },
+  "split": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(o){ const a=o.split(' '); cp.spawn(a[0],a.slice(1)) }"
+   ],
+   "expected": "report"
+  },
+  "replace chain": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(o){ cp.exec(o.trim().replace('a','b')) }"
+   ],
+   "expected": "report"
+  },
+  "recursive": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "function w(d){ fs.readdirSync(d).forEach(f=>{ w(d+'/'+f) }) }",
+    "module.exports=w"
+   ],
+   "expected": "report"
+  },
+  "object assign": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(o){ const p=Object.assign({},o); cp.exec(p.c) }"
+   ],
+   "expected": "report"
+  },
+  "spread": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(o){ const p={...o}; cp.exec(p.c) }"
+   ],
+   "expected": "report"
+  },
+  "cond": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(o){ cp.exec(o||'ls') }"
+   ],
+   "expected": "report"
+  },
+  "new Function": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(o){ return new Function('return '+o) }"
+   ],
+   "expected": "report"
+  },
+  "return call": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(o){ return cp.exec(o) }"
+   ],
+   "expected": "report"
+  },
+  "nested fn closure": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(o){ function g(){ cp.exec(o) } g() }"
+   ],
+   "expected": "report"
+  },
+  "arrow in obj": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports={ a:(o)=>cp.exec(o) }"
+   ],
+   "expected": "report"
+  }
+ }
+}

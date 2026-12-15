@@ -10,7 +10,6 @@ from .queries.query import Query
 from .queries.my_utils import utils
 from .neo4j_import.utils import neo4j_constants as constants
 from .queries.load import Load_mdg
-from .queries.running_import import import_graph
 from .queries.injection import Injection
 from .queries.proto_pollution import PrototypePollution
 
@@ -28,12 +27,10 @@ def traverse_graph(
     query_type,
     reconstruct_types=False,
     bolt_port=int(os.environ.get("GRAPHJS_BOLT_PORT", 7687)),
-    optimized=True,
-    config_path=None,
-    plus=False
+    optimized=True
 ):
     neo4j_connection_string = "bolt://127.0.0.1:" + str(bolt_port)
-    config = utils.read_config(config_path)
+    config = utils.read_config()
     detection_file_name = f'{os.path.splitext(os.path.basename(taint_summary_output))[0]}_detection.json'
     detection_output = os.path.join(os.path.dirname(taint_summary_output), detection_file_name)
     utils.init_intermediate_output(detection_output)
@@ -57,11 +54,8 @@ def traverse_graph(
         session = driver.session()
         vulnerable_paths = []
 
-        if plus:
-            import_graph(session, graph_dir)
-            print("[STEP 2] Queries: Imported")
         # Copy `.csv` to import dir: /var/lib/neo4j/import
-        elif optimized:
+        if optimized:
             import_dir = "/var/lib/neo4j/import" # FIXME: make configurable?
             nodes_file = os.path.join(graph_dir, "nodes.csv")
             rels_file = os.path.join(graph_dir, "rels.csv")
@@ -78,7 +72,7 @@ def traverse_graph(
         query = Query(reconstruct_types, time_output_file)
 
         query.process_cg(session)
-        query_types = [Injection(query, plus), PrototypePollution(query)]
+        query_types = [Injection(query), PrototypePollution(query)]
         for q in query_types:
             q.find_vulnerable_paths(session, vulnerable_paths, source_file, relative_filepath,
                                     detection_output, query_type, config)

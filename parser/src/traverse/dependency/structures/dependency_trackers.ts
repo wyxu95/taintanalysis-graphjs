@@ -381,6 +381,14 @@ export class DependencyTracker {
     }
 
     /*
+    * Returns the locations of an object with name "name" of the functions around some context
+    */
+    storeGetOuterLocations(name: string, context: number): number[] {
+        const outer = this.getPossibleObjectContexts(name, context).filter((obj: string) => obj !== `${context}.${name}` && this.store.has(obj)).pop();
+        return outer ? this.store.get(outer) ?? [] : [];
+    }
+
+    /*
     * Returns list of possible objects with contexts.
     * E.g., for a function context stack of 1,2,3, returns 1.objName, 2.objName, 3.objName
      */

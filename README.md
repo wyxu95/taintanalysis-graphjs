@@ -170,22 +170,23 @@ The authors use this version in Explode.js: Marques et al., *Automated Exploit G
 ./graphjs --plus --config <config.json> -f <file_to_analyze> [-o <output>] [-s]
 ```
 
-`--plus` runs this version, with `--new`, on one file, and analyzes code that its parser rejects or doesn't follow. A
-package is analyzed by a run on each of its files. Without `--plus` the parser writes the same graph as before.
+`--plus` runs this version on one file, and analyzes code that its parser rejects or doesn't follow. A package is analyzed
+by a run on each of its files: the parameters of all functions are sources, so a sink in a required file is found in the run
+on that file. Without `--plus` the parser writes the same graph as before.
 - **Syntax:** esprima 4 parses a file first, as a module and then as a script. `@babel/parser` (the dependency
   `babel-parser-plus`) parses what it rejects: ES2018 and later, JSX, Flow, and TypeScript by the extension of the file. The
   syntax tree is rewritten into ES2017, with the positions of the file (`parser/src/plus/`; `modernize.js` and
   `babel-lower.js` are FAST+'s, 718ee51).
-- **Code forms:** `await e`, `import` and `export`, `import("m")`, patterns with other names, defaults or patterns inside,
-  and the calls of modules in compiled code (`(0, m.f)(e)`, `m.default.f(e)`) are rewritten into forms that the analysis
-  follows (`modern.ts`). `arguments[0]` is a parameter.
-- **Graph files:** names with quotes and literals over several lines are written so that Neo4j reads them.
-- **Sources:** the injection query also starts from a source that is assigned to a declared variable (`x = yargs.argv`).
-- **Time:** the analysis copies and merges its state faster, with the same graph. Neo4j starts with the first file that
-  needs it and goes on running for the next ones (`neo4j stop` ends it); each graph replaces the one before
-  (`detection/queries/running_import.py`).
-
-The parameters of all functions are sources, so a sink in a required file is found in the run on that file.
+- **Code forms:** `await e`, `import` and `export`, `import("m")`, patterns, rest and spread, and the calls of modules in
+  compiled code (`(0, m.f)(e)`, `m.default.f(e)`) are rewritten into forms that the analysis follows (`modern.ts`).
+- **Native functions:** `push`, `unshift`, `splice`, `fill`, `set`, `add`, `append`, `Object.assign` and the write of an
+  element put their values into the object; `call`, `apply` and `bind` run their function; `readline.createInterface` and
+  `util.parseArgs` pass on their input.
+- **Variables:** a variable that another function assigns (`body += chunk` in a callback) has the value assigned there.
+- **Queries:** `detection/in_memory.py` runs the injection and prototype pollution queries on the graph's CSV files, without
+  Neo4j. They ask whether a path exists, where the Cypher queries list every path.
+- **Graph files:** names with quotes and literals over several lines are written so that `neo4j-admin` reads them.
+- **Time:** the analysis copies and merges its state faster, with the same graph.
 
 `--config` takes a file in the format of `config.json`, which is the default. Two more types of sources:
 
@@ -194,8 +195,11 @@ The parameters of all functions are sources, so a sink in a required file is fou
 | `{"source": "argv", "type": "global", "object": "process"}` | the property of the global variable or module |
 | `{"source": "readFileSync", "type": "call", "packages": [{"package": "fs"}]}` | what a call of the function returns |
 
-`plus/sources.json` holds the sources of each category (`commandargs`, `environment`, `file`, `stdin`, `remote`,
-`ghaction`, `vsplugin`, named as in jelly-taint), to be added to the `sources` of a config.
+`plus/sources.json` holds the sources of each category (`commandargs`, `environment`, `file`, `stdin`, `remote`, `vsplugin`,
+named as in jelly-taint), to be added to the `sources` of a config: Node.js and the API of VS Code. `plus/packages.json` holds
+those of third-party packages (`ghaction`: @actions/core and @actions/github), for a config that asks for them.
+
+`tests/plus/run.py` runs `--plus` on 273 small programs and compares what it reports.
 
 ### The PLDI 2024 artifact's Graph.js (`--pldi`)
 

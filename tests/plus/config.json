@@ -1,0 +1,3272 @@
+{
+ "sinks": {
+  "code-injection": [
+   {
+    "sink": "eval",
+    "type": "function",
+    "args": [
+     1
+    ]
+   },
+   {
+    "sink": "Function",
+    "type": "function",
+    "args": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "sink": "require",
+    "type": "function",
+    "args": [
+     1
+    ]
+   },
+   {
+    "sink": "Function",
+    "type": "new",
+    "args": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "sink": "runInContext",
+    "type": "package",
+    "packages": [
+     {
+      "package": "vm",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:vm",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "runInNewContext",
+    "type": "package",
+    "packages": [
+     {
+      "package": "vm",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:vm",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "default",
+    "type": "package",
+    "packages": [
+     {
+      "package": "gray-matter",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "import",
+    "type": "function",
+    "args": [
+     1
+    ]
+   },
+   {
+    "sink": "runInThisContext",
+    "type": "package",
+    "packages": [
+     {
+      "package": "vm",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:vm",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "createScript",
+    "type": "package",
+    "packages": [
+     {
+      "package": "vm",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:vm",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "compileFunction",
+    "type": "package",
+    "packages": [
+     {
+      "package": "vm",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:vm",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "Script",
+    "type": "package",
+    "packages": [
+     {
+      "package": "vm",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:vm",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "SourceTextModule",
+    "type": "package",
+    "packages": [
+     {
+      "package": "vm",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:vm",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "Worker",
+    "type": "package",
+    "packages": [
+     {
+      "package": "worker_threads",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:worker_threads",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "register",
+    "type": "package",
+    "packages": [
+     {
+      "package": "module",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:module",
+      "args": [
+       1
+      ]
+     }
+    ]
+   }
+  ],
+  "command-injection": [
+   {
+    "sink": "exec",
+    "type": "package",
+    "packages": [
+     {
+      "package": "child_process",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "mz/child_process",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "shelljs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "platform-command",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:child_process",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "execSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "child_process",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:child_process",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "execAsync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "async-execute",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "execFile",
+    "type": "package",
+    "packages": [
+     {
+      "package": "child_process",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:child_process",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "shell",
+    "type": "package",
+    "packages": [
+     {
+      "package": "execa",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "spawn",
+    "type": "package",
+    "packages": [
+     {
+      "package": "child_process",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:child_process",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "write",
+    "type": "package",
+    "packages": [
+     {
+      "package": "comandante",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "cross-spawn",
+    "type": "function",
+    "args": [
+     1,
+     2
+    ]
+   },
+   {
+    "sink": "im-metadata",
+    "type": "function",
+    "args": [
+     1
+    ]
+   },
+   {
+    "sink": "meta-exec",
+    "type": "function",
+    "args": [
+     1
+    ]
+   },
+   {
+    "sink": "execFileSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "child_process",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:child_process",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "spawnSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "child_process",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:child_process",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "fork",
+    "type": "package",
+    "packages": [
+     {
+      "package": "child_process",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:child_process",
+      "args": [
+       1
+      ]
+     }
+    ]
+   }
+  ],
+  "path-traversal": [
+   {
+    "sink": "readFile",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "readFileSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "writeFile",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "writeFileSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "createReadStream",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "open",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "openSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "readdir",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "readdirSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "opendir",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "opendirSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "readlink",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "readlinkSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "mkdir",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "mkdirSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "mkdtemp",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "mkdtempSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "rm",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "rmSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "rmdir",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "rmdirSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "truncate",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "truncateSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "unlink",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "unlinkSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "glob",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "globSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "createWriteStream",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "openAsBlob",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "watch",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "watchFile",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "unwatchFile",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "copyFile",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "copyFileSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "cp",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "cpSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "link",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "linkSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "rename",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "renameSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "symlink",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "symlinkSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "appendFile",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs/promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs/promises",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs.promises",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "appendFileSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       1,
+       2
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "writeSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       2
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       2
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "writev",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       2
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       2
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "sink": "writevSync",
+    "type": "package",
+    "packages": [
+     {
+      "package": "fs",
+      "args": [
+       2
+      ]
+     },
+     {
+      "package": "fs-extra",
+      "args": [
+       2
+      ]
+     },
+     {
+      "package": "graceful-fs",
+      "args": [
+       2
+      ]
+     },
+     {
+      "package": "node:fs",
+      "args": [
+       2
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "source": "argv",
+   "type": "package",
+   "packages": [
+    {
+     "package": "process",
+     "args": [
+      0
+     ]
+    },
+    {
+     "package": "yargs",
+     "args": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "source": "argv",
+   "type": "global",
+   "object": "process"
+  },
+  {
+   "source": "argv",
+   "type": "global",
+   "object": "node:process"
+  },
+  {
+   "source": "parseArgs",
+   "type": "call",
+   "packages": [
+    {
+     "package": "util"
+    },
+    {
+     "package": "node:util"
+    }
+   ]
+  },
+  {
+   "source": "env",
+   "type": "global",
+   "object": "process"
+  },
+  {
+   "source": "env",
+   "type": "global",
+   "object": "node:process"
+  },
+  {
+   "source": "stdin",
+   "type": "global",
+   "object": "process"
+  },
+  {
+   "source": "stdin",
+   "type": "global",
+   "object": "node:process"
+  },
+  {
+   "source": "readFileSync",
+   "type": "call",
+   "packages": [
+    {
+     "package": "fs"
+    },
+    {
+     "package": "node:fs"
+    }
+   ]
+  },
+  {
+   "source": "readlinkSync",
+   "type": "call",
+   "packages": [
+    {
+     "package": "fs"
+    },
+    {
+     "package": "node:fs"
+    }
+   ]
+  },
+  {
+   "source": "realpathSync",
+   "type": "call",
+   "packages": [
+    {
+     "package": "fs"
+    },
+    {
+     "package": "node:fs"
+    }
+   ]
+  },
+  {
+   "source": "readdirSync",
+   "type": "call",
+   "packages": [
+    {
+     "package": "fs"
+    },
+    {
+     "package": "node:fs"
+    }
+   ]
+  },
+  {
+   "source": "globSync",
+   "type": "call",
+   "packages": [
+    {
+     "package": "fs"
+    },
+    {
+     "package": "node:fs"
+    }
+   ]
+  },
+  {
+   "source": "openAsBlob",
+   "type": "call",
+   "packages": [
+    {
+     "package": "fs"
+    },
+    {
+     "package": "node:fs"
+    }
+   ]
+  },
+  {
+   "source": "createReadStream",
+   "type": "call",
+   "packages": [
+    {
+     "package": "fs"
+    },
+    {
+     "package": "node:fs"
+    }
+   ]
+  },
+  {
+   "source": "readFile",
+   "type": "call",
+   "packages": [
+    {
+     "package": "fs"
+    },
+    {
+     "package": "node:fs"
+    },
+    {
+     "package": "fs/promises"
+    },
+    {
+     "package": "node:fs/promises"
+    },
+    {
+     "package": "fs.promises"
+    },
+    {
+     "package": "node:fs.promises"
+    }
+   ]
+  },
+  {
+   "source": "readlink",
+   "type": "call",
+   "packages": [
+    {
+     "package": "fs"
+    },
+    {
+     "package": "node:fs"
+    },
+    {
+     "package": "fs/promises"
+    },
+    {
+     "package": "node:fs/promises"
+    },
+    {
+     "package": "fs.promises"
+    },
+    {
+     "package": "node:fs.promises"
+    }
+   ]
+  },
+  {
+   "source": "realpath",
+   "type": "call",
+   "packages": [
+    {
+     "package": "fs"
+    },
+    {
+     "package": "node:fs"
+    },
+    {
+     "package": "fs/promises"
+    },
+    {
+     "package": "node:fs/promises"
+    },
+    {
+     "package": "fs.promises"
+    },
+    {
+     "package": "node:fs.promises"
+    }
+   ]
+  },
+  {
+   "source": "readdir",
+   "type": "call",
+   "packages": [
+    {
+     "package": "fs"
+    },
+    {
+     "package": "node:fs"
+    },
+    {
+     "package": "fs/promises"
+    },
+    {
+     "package": "node:fs/promises"
+    },
+    {
+     "package": "fs.promises"
+    },
+    {
+     "package": "node:fs.promises"
+    }
+   ]
+  },
+  {
+   "source": "glob",
+   "type": "call",
+   "packages": [
+    {
+     "package": "fs"
+    },
+    {
+     "package": "node:fs"
+    },
+    {
+     "package": "fs/promises"
+    },
+    {
+     "package": "node:fs/promises"
+    },
+    {
+     "package": "fs.promises"
+    },
+    {
+     "package": "node:fs.promises"
+    }
+   ]
+  },
+  {
+   "source": "open",
+   "type": "call",
+   "packages": [
+    {
+     "package": "fs/promises"
+    },
+    {
+     "package": "node:fs/promises"
+    },
+    {
+     "package": "fs.promises"
+    },
+    {
+     "package": "node:fs.promises"
+    }
+   ]
+  },
+  {
+   "source": "connect",
+   "type": "call",
+   "packages": [
+    {
+     "package": "net"
+    },
+    {
+     "package": "node:net"
+    },
+    {
+     "package": "tls"
+    },
+    {
+     "package": "node:tls"
+    }
+   ]
+  },
+  {
+   "source": "createConnection",
+   "type": "call",
+   "packages": [
+    {
+     "package": "net"
+    },
+    {
+     "package": "node:net"
+    }
+   ]
+  },
+  {
+   "source": "Socket",
+   "type": "call",
+   "packages": [
+    {
+     "package": "net"
+    },
+    {
+     "package": "node:net"
+    }
+   ]
+  },
+  {
+   "source": "TLSSocket",
+   "type": "call",
+   "packages": [
+    {
+     "package": "tls"
+    },
+    {
+     "package": "node:tls"
+    }
+   ]
+  },
+  {
+   "source": "fetch",
+   "type": "call",
+   "packages": [
+    {
+     "package": "fetch"
+    },
+    {
+     "package": "globalThis"
+    }
+   ]
+  },
+  {
+   "source": "getConfiguration",
+   "type": "call",
+   "packages": [
+    {
+     "package": "vscode.workspace"
+    }
+   ]
+  },
+  {
+   "source": "openTextDocument",
+   "type": "call",
+   "packages": [
+    {
+     "package": "vscode.workspace"
+    }
+   ]
+  },
+  {
+   "source": "activeTextEditor",
+   "type": "global",
+   "object": "vscode.window"
+  },
+  {
+   "source": "readFile",
+   "type": "call",
+   "packages": [
+    {
+     "package": "vscode.workspace.fs"
+    }
+   ]
+  },
+  {
+   "source": "findFiles",
+   "type": "call",
+   "packages": [
+    {
+     "package": "vscode.workspace"
+    }
+   ]
+  },
+  {
+   "source": "getInput",
+   "type": "call",
+   "packages": [
+    {
+     "package": "@actions/core"
+    }
+   ]
+  },
+  {
+   "source": "getMultilineInput",
+   "type": "call",
+   "packages": [
+    {
+     "package": "@actions/core"
+    }
+   ]
+  },
+  {
+   "source": "title",
+   "type": "global",
+   "object": "@actions/github.context.payload.issue"
+  },
+  {
+   "source": "body",
+   "type": "global",
+   "object": "@actions/github.context.payload.issue"
+  },
+  {
+   "source": "title",
+   "type": "global",
+   "object": "@actions/github.context.payload.pull_request"
+  },
+  {
+   "source": "body",
+   "type": "global",
+   "object": "@actions/github.context.payload.pull_request"
+  },
+  {
+   "source": "ref",
+   "type": "global",
+   "object": "@actions/github.context.payload.pull_request.head"
+  },
+  {
+   "source": "label",
+   "type": "global",
+   "object": "@actions/github.context.payload.pull_request.head"
+  },
+  {
+   "source": "default_branch",
+   "type": "global",
+   "object": "@actions/github.context.payload.pull_request.head.repo"
+  },
+  {
+   "source": "body",
+   "type": "global",
+   "object": "@actions/github.context.payload.comment"
+  },
+  {
+   "source": "body",
+   "type": "global",
+   "object": "@actions/github.context.payload.review"
+  },
+  {
+   "source": "body",
+   "type": "global",
+   "object": "@actions/github.context.payload.review_comment"
+  },
+  {
+   "source": "title",
+   "type": "global",
+   "object": "@actions/github.context.payload.discussion"
+  },
+  {
+   "source": "body",
+   "type": "global",
+   "object": "@actions/github.context.payload.discussion"
+  },
+  {
+   "source": "message",
+   "type": "global",
+   "object": "@actions/github.context.payload.head_commit"
+  },
+  {
+   "source": "name",
+   "type": "global",
+   "object": "@actions/github.context.payload.head_commit.author"
+  },
+  {
+   "source": "email",
+   "type": "global",
+   "object": "@actions/github.context.payload.head_commit.author"
+  }
+ ],
+ "functions-signatures": {
+  "normalize": {
+   "package": "path",
+   "args_types": [
+    "string"
+   ]
+  },
+  "join": {
+   "package": "path",
+   "args_types": [
+    "string"
+   ],
+   "rest?": true
+  },
+  "resolve": {
+   "package": "path",
+   "args_types": [
+    "string"
+   ],
+   "rest?": true
+  },
+  "isAbsolute": {
+   "package": "path",
+   "args_types": [
+    "string"
+   ]
+  },
+  "relative": {
+   "package": "path",
+   "args_types": [
+    "string",
+    "string"
+   ]
+  },
+  "dirname": {
+   "package": "path",
+   "args_types": [
+    "string"
+   ]
+  },
+  "basename": {
+   "package": "path",
+   "args_types": [
+    "string",
+    "string"
+   ]
+  },
+  "extname": {
+   "package": "path",
+   "args_types": [
+    "string"
+   ]
+  },
+  "parse": {
+   "package": "path",
+   "args_types": [
+    "string"
+   ]
+  },
+  "format": {
+   "package": "path",
+   "args_types": [
+    "Object"
+   ]
+  }
+ },
+ "prototypes": {
+  "array": [
+   "concat",
+   "every",
+   "filter",
+   "find",
+   "findIndex",
+   "forEach",
+   "includes",
+   "indexOf",
+   "join",
+   "lastIndexOf",
+   "map",
+   "pop",
+   "push",
+   "reduce",
+   "reduceRight",
+   "reverse",
+   "shift",
+   "slice",
+   "some",
+   "sort",
+   "splice",
+   "unshift"
+  ],
+  "string": [
+   "charAt",
+   "charCodeAt",
+   "codePointAt",
+   "concat",
+   "endsWith",
+   "includes",
+   "indexOf",
+   "lastIndexOf",
+   "localeCompare",
+   "match",
+   "normalize",
+   "padEnd",
+   "padStart",
+   "repeat",
+   "replace",
+   "search",
+   "slice",
+   "split",
+   "startsWith",
+   "substring",
+   "toLocaleLowerCase",
+   "toLocaleUpperCase",
+   "toLowerCase",
+   "toString",
+   "toUpperCase",
+   "trim",
+   "trimEnd",
+   "trimStart",
+   "valueOf"
+  ]
+ }
+}

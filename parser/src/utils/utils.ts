@@ -7,6 +7,9 @@ import { type GraphNode } from "../traverse/graph/node";
 // time, since a file that runs out of time has no detections
 export const PLUS: boolean = process.argv.includes("--plus");
 
+// --plus: the variables that another function than their own assigns (plus/modern.ts)
+export const capturedNames = new Set<string>();
+
 let VAR_COUNT = 1;
 let NODE_COUNT = 1;
 let OBJ_COUNT = 1;

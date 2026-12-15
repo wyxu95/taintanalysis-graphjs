@@ -1,0 +1,21 @@
+{
+    "ghaction": [
+        {"source": "getInput", "type": "call", "packages": [{"package": "@actions/core"}]},
+        {"source": "getMultilineInput", "type": "call", "packages": [{"package": "@actions/core"}]},
+        {"source": "title", "type": "global", "object": "@actions/github.context.payload.issue"},
+        {"source": "body", "type": "global", "object": "@actions/github.context.payload.issue"},
+        {"source": "title", "type": "global", "object": "@actions/github.context.payload.pull_request"},
+        {"source": "body", "type": "global", "object": "@actions/github.context.payload.pull_request"},
+        {"source": "ref", "type": "global", "object": "@actions/github.context.payload.pull_request.head"},
+        {"source": "label", "type": "global", "object": "@actions/github.context.payload.pull_request.head"},
+        {"source": "default_branch", "type": "global", "object": "@actions/github.context.payload.pull_request.head.repo"},
+        {"source": "body", "type": "global", "object": "@actions/github.context.payload.comment"},
+        {"source": "body", "type": "global", "object": "@actions/github.context.payload.review"},
+        {"source": "body", "type": "global", "object": "@actions/github.context.payload.review_comment"},
+        {"source": "title", "type": "global", "object": "@actions/github.context.payload.discussion"},
+        {"source": "body", "type": "global", "object": "@actions/github.context.payload.discussion"},
+        {"source": "message", "type": "global", "object": "@actions/github.context.payload.head_commit"},
+        {"source": "name", "type": "global", "object": "@actions/github.context.payload.head_commit.author"},
+        {"source": "email", "type": "global", "object": "@actions/github.context.payload.head_commit.author"}
+    ]
+}

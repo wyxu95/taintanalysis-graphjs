@@ -1,5 +1,6 @@
 import esprima = require("esprima");
 import { parse as babelParse } from "babel-parser-plus";
+import { capturedNames } from "../utils/utils";
 const modernize = require("./modernize");
 const babelLower = require("./babel-lower");
 
@@ -20,6 +21,15 @@ const babelLower = require("./babel-lower");
  *   const { a: b, c = 1, d: { e } } = o   const b = o.a, c = o.c || 1, _o = o.d, e = _o.e; the same for patterns in
  *                                         parameters, loops, catch and assignments. Array patterns stay, with a name
  *                                         for each element that is a pattern.
+ *   f.call(o, a), f.apply(o, [a]), f.bind(o)   f(a), f(a), f; Array.prototype.m.call(o, a): o.m(a)
+ *   [].slice.call(arguments)              [arguments[0]]
+ *   (...a) => {}, [...a, b], f(...a)      (a) => {}, [a, b], f(a)
+ *   String.raw`a${b}`                     String.raw(`a${b}`)
+ *   globalThis.process                    process
+ *   createInterface({ input: e }),        createInterface({ input: e }, e), parseArgs({ args: e }, e): the data that the
+ *   parseArgs({ args: e })                result carries
+ *   let s = ""; f(() => { s += e })       let s = _captured(""): a variable that another function assigns gets an object,
+ *                                         which dep_builder.ts connects to the values assigned there
  */
 
 type Node = any;
@@ -140,7 +150,7 @@ function flattenParameters(node: Node): void {
 
 function flattenLoop(node: Node): void {
     const pattern = node.left.type === "VariableDeclaration" ? node.left.declarations[0].id : node.left;
-    if (pattern.type !== "ObjectPattern" && isRead(pattern)) return;
+    if (pattern.type !== "ObjectPattern" && pattern.type !== "ArrayPattern") return;
     const name = temporary(pattern);
     const declarations: Node[] = [];
     flatten(pattern, identifier(name.name, pattern), pattern, declarations);
@@ -211,6 +221,94 @@ function moduleStatement(node: Node): Node[] {
     }
 }
 
+/* Native functions */
+
+// `arguments` as a list of values: the analysis knows arguments[0]
+const values = (node: Node): Node => node?.name !== "arguments" ? node
+    : at(node, { type: "MemberExpression", computed: true, object: node, property: at(node, { type: "Literal", value: 0, raw: "0" }) });
+const spread = (nodes: Node[]): Node[] => nodes.map((n: Node) => n?.type === "SpreadElement" ? values(n.argument) : n);
+const propertyName = (node: Node): string | undefined =>
+    node.type === "MemberExpression" && !node.computed ? node.property.name : undefined;
+
+// The option of a call's object argument whose data the result carries
+const CARRIED: Record<string, string> = { createInterface: "input", parseArgs: "args" };
+
+function nativeCall(node: Node): Node {
+    const callee = node.callee;
+    const name = propertyName(callee);
+    const args = node.arguments;
+    if (name === "bind" && args.length === 1) return callee.object;
+    if (name === "call" || name === "apply") {
+        const target = callee.object;
+        const method = propertyName(target);
+        const rest = name === "call" ? args.slice(1) : args[1]?.type === "ArrayExpression" ? args[1].elements.filter((e: Node) => e) : args.slice(1, 2).map(values);
+        // Array.prototype.slice.call(o, 1), [].slice.call(o, 1)
+        const isBorrowed = method && args.length && (propertyName(target.object) === "prototype" || target.object.type === "ArrayExpression");
+        if (isBorrowed && args[0].name === "arguments") return at(node, { type: "ArrayExpression", elements: [values(args[0])] });
+        node.callee = isBorrowed ? at(target, { ...target, object: args[0] }) : target;
+        node.arguments = rest;
+        return node;
+    }
+    const option = CARRIED[name ?? callee.name];
+    const value = option && args[0]?.type === "ObjectExpression" &&
+        args[0].properties.find((p: Node) => p.type === "Property" && p.key.name === option)?.value;
+    if (value) args.push({ ...value });
+    return node;
+}
+
+/* Variables that another function than their own assigns */
+
+function captured(program: Node): void {
+    type Scope = { names: Map<string, Node | null>, parent: Scope | null };
+    const found = new Set<Node>();
+
+    function declare(node: Node, scope: Scope, isLoop: boolean = false): void {
+        if (Array.isArray(node)) { node.forEach(n => { declare(n, scope); }); return; }
+        if (!node || typeof node.type !== "string") return;
+        if (node.type === "VariableDeclarator") {
+            boundNames(node.id).forEach(n => scope.names.set(n.name, isLoop || node.id.type !== "Identifier" ? null : node));
+        }
+        if (node.type === "FunctionDeclaration" || node.type === "ClassDeclaration") scope.names.set(node.id?.name, null);
+        if (FUNCTIONS.has(node.type)) return;
+        const isForLoop = node.type === "ForInStatement" || node.type === "ForOfStatement";
+        Object.keys(node).forEach(k => {
+            if (SKIP.has(k)) return;
+            if (isForLoop && k === "left" && node.left.type === "VariableDeclaration") node.left.declarations.forEach((d: Node) => { declare(d, scope, true); });
+            else declare(node[k], scope);
+        });
+    }
+
+    function visit(node: Node, scope: Scope): void {
+        if (Array.isArray(node)) { node.forEach(n => { visit(n, scope); }); return; }
+        if (!node || typeof node.type !== "string") return;
+        if (node.type === "AssignmentExpression" && node.left.type === "Identifier") {
+            let owner: Scope | null = scope;
+            while (owner && !owner.names.has(node.left.name)) owner = owner.parent;
+            const d = owner !== scope && owner?.names.get(node.left.name);
+            if (d) {
+                found.add(d);
+                capturedNames.add(node.left.name);
+            }
+        }
+        let inner = scope;
+        if (FUNCTIONS.has(node.type)) {
+            inner = { names: new Map(), parent: scope };
+            node.params.forEach((p: Node) => { boundNames(p).forEach(n => inner.names.set(n.name, null)); });
+            declare(node.body, inner);
+        }
+        Object.keys(node).forEach(k => { if (!SKIP.has(k)) visit(node[k], inner); });
+    }
+
+    const top: Scope = { names: new Map(), parent: null };
+    declare(program.body, top);
+    visit(program.body, top);
+    found.forEach(d => {
+        if (!d.init || d.init.type === "Literal" || d.init.name === "undefined") {
+            d.init = at(d, { type: "CallExpression", callee: identifier("_captured", d), arguments: [] });
+        }
+    });
+}
+
 /* All nodes, the children first */
 
 function isDefault(node: Node): boolean {
@@ -238,6 +336,7 @@ function rewrite(node: Node): any {
 
     if (FUNCTIONS.has(node.type)) {
         if (node.generator) node.async = false;
+        node.params = node.params.map((p: Node) => p.type === "RestElement" ? p.argument : p);
         flattenParameters(node);
         return node;
     }
@@ -266,16 +365,27 @@ function rewrite(node: Node): any {
             } else if (callee.type === "Import") {
                 node.callee = identifier("import", callee);
             }
-            return node;
+            node.arguments = spread(node.arguments);
+            return nativeCall(node);
         }
+        case "NewExpression":
+            node.arguments = spread(node.arguments);
+            return node;
+        case "ArrayExpression":
+            node.elements = spread(node.elements);
+            return node;
+        case "TaggedTemplateExpression":
+            return at(node, { type: "CallExpression", callee: node.tag, arguments: [node.quasi] });
         case "MemberExpression":
             if (isDefault(node.object)) node.object = node.object.object;
+            if (node.object.name === "globalThis" && ["process", "require"].includes(propertyName(node) ?? "")) return node.property;
             return node;
         case "Literal":
             if (typeof node.value === "bigint") node.value = Number(node.value);
             return node;
         case "Program":
             node.body = node.body.flatMap(moduleStatement);
+            captured(node);
             return node;
         default:
             return node;
