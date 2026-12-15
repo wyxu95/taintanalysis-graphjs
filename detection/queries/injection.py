@@ -60,8 +60,11 @@ class Injection:
 	# Cache the taint propagation information
 	callInfo = {}
 
-	def __init__(self, query: Query):
+	def __init__(self, query: Query, plus=False):
 		self.query = query
+		if plus:  # a source that is assigned to a declared variable (x = yargs.argv) has its edge from that statement
+			self.bottom_up_greedy_injection_query = \
+				self.bottom_up_greedy_injection_query.replace("(func:VariableDeclarator)", "(func)")
 
 	def find_vulnerable_paths(self, session, vuln_paths, source_file, filename: str, detection_output, query_type, config):
 		print(f'[INFO] Running injection query.')

@@ -180,7 +180,10 @@ package is analyzed by a run on each of its files. Without `--plus` the parser w
   and the calls of modules in compiled code (`(0, m.f)(e)`, `m.default.f(e)`) are rewritten into forms that the analysis
   follows (`modern.ts`). `arguments[0]` is a parameter.
 - **Graph files:** names with quotes and literals over several lines are written so that Neo4j reads them.
-- **Time:** the analysis copies and merges its state faster, with the same graph.
+- **Sources:** the injection query also starts from a source that is assigned to a declared variable (`x = yargs.argv`).
+- **Time:** the analysis copies and merges its state faster, with the same graph. Neo4j starts with the first file that
+  needs it and goes on running for the next ones (`neo4j stop` ends it); each graph replaces the one before
+  (`detection/queries/running_import.py`).
 
 The parameters of all functions are sources, so a sink in a required file is found in the run on that file.
 

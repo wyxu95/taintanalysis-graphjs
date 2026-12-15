@@ -3,6 +3,8 @@ import docker
 import os
 import platform
 import time
+from neo4j import GraphDatabase
+from neo4j.exceptions import DriverError, Neo4jError
 from .utils import timers, neo4j_constants as constants
 from .. import utils
 
@@ -92,3 +94,26 @@ def import_csv_local(graph_dir, output_dir):
     print("[INFO] Starting Neo4j")
     neo4j_start_path = os.path.join(output_dir, "neo4j_start.txt")  # Write start output to file
     utils.launch_process_bg("neo4j", "console", 120, "Started", neo4j_start_path)
+
+
+def start_local(timeout=120):
+    """Starts Neo4j unless one answers already, and waits for it. It goes on running, for the next file (--plus)."""
+    url = f"bolt://127.0.0.1:{os.environ.get('GRAPHJS_BOLT_PORT', 7687)}"
+
+    def answers():
+        try:
+            with GraphDatabase.driver(url, auth=(constants.NEO4J_USER, constants.NEO4J_PASSWORD)) as driver:
+                driver.verify_connectivity()
+            return True
+        except (DriverError, Neo4jError):
+            return False
+
+    if answers():
+        return
+    print("[INFO] Starting Neo4j")
+    utils.launch_process("neo4j", "start")
+    end = time.time() + timeout
+    while not answers():
+        if time.time() > end:
+            sys.exit("[ERROR] Neo4j container was not successfully created (Timeout).")
+        time.sleep(0.5)

@@ -171,14 +171,17 @@ def build_graphjs_cmd(file_path, graph_output, silent=True, config_path=None, pl
 
 
 def run_queries(file_path, graph_path, run_path, summary_path, time_path,
-                generate_exploit, query_type, optimized, skip_neo4j=False, config_path=None):
+                generate_exploit, query_type, optimized, skip_neo4j=False, config_path=None,
+                plus=False):
     if skip_neo4j and not precheck.may_match(graph_path):
         print("[INFO] The graph lacks the edges that the queries require: no vulnerabilities detected.")
         query_utils.save_output([], summary_path)
         query_utils.save_output([], f"{os.path.splitext(summary_path)[0]}_detection.json")
         return
 
-    if not optimized:
+    if plus:  # one Neo4j for all files of a package
+        neo4j_management.start_local()
+    elif not optimized:
         neo4j_management.import_csv_local(graph_path, run_path)
         print("[STEP 2] Queries: Imported")
 
@@ -192,7 +195,8 @@ def run_queries(file_path, graph_path, run_path, summary_path, time_path,
         query_type,
         generate_exploit,
         optimized=optimized,
-        config_path=config_path
+        config_path=config_path,
+        plus=plus
     )
 
 
@@ -226,7 +230,7 @@ def run_graph_js(file_path, output_path, query_type, with_types=False, generate_
     # Execute Graph Traversals (Queries)
     print("[STEP 2] Queries: Importing the graph...")
     run_queries(file_path, graph_output, run_output, summary_path, time_output,
-                (with_types or generate_exploit), query_type, optimized, skip_neo4j, config_path)
+                (with_types or generate_exploit), query_type, optimized, skip_neo4j, config_path, plus)
     print("[STEP 3] Queries: Completed.")
 
 
