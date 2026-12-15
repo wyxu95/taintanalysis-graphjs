@@ -51,7 +51,10 @@ class Graph:
         return seen
 
     def mark_valid_arguments(self):
-        """process_cg: an argument counts when the parameter of its name reaches a PDG_RETURN."""
+        """
+        process_cg: an argument counts when the parameter of its name reaches a PDG_RETURN, or, which the Cypher query
+        misses, a property of the object that is returned: return { path: parameter }.
+        """
         parameters = {}  # call: the parameters of the functions that it calls, by name
         for call in self.label:
             if self.label[call] == "PDG_CALL":
@@ -63,10 +66,11 @@ class Graph:
             todo = list(seen)
             while todo:
                 node = todo.pop()
-                for label, rel_type, name, start in self.into[node]:
-                    if label == "PDG" and start not in seen and self.passes(rel_type, name, node):
-                        seen.add(start)
-                        todo.append(start)
+                before = [e for label, rel_type, name, e in self.into[node] if label == "PDG" and self.passes(rel_type, name, node)]
+                for other in before + self.targets(node, "PDG", "SO"):
+                    if other not in seen:
+                        seen.add(other)
+                        todo.append(other)
             valid = {(call, name) for call, names in parameters.items() for name, p in names.items() if p in seen}
             changed = not valid <= self.valid
             self.valid |= valid

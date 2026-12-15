@@ -2329,6 +2329,33 @@
     "module.exports={ a:(o)=>cp.exec(o) }"
    ],
    "expected": "report"
+  },
+  "helper returns an object": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "function h(y){ return {p:'a'+y, q:1} }",
+    "module.exports=function(x){ const r=h(x); cp.exec(r.p) }"
+   ],
+   "expected": "report"
+  },
+  "helper fills and returns an object": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "function h(y){ const r={}; r.p=y.p; return r }",
+    "module.exports=async function(x){ const r=await h(x); cp.exec(r.p) }"
+   ],
+   "expected": "report"
+  },
+  "helper returns an object of constants": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "function h(y){ return {p:'a'} }",
+    "module.exports=function(x){ const r=h(x); cp.exec(r.p) }"
+   ],
+   "expected": "nothing"
   }
  }
 }
