@@ -152,8 +152,13 @@ graphjs-results
 ### The PLDI 2024 artifact's Graph.js (`--pldi`)
 
 `pldi/` holds the Graph.js of the PLDI 2024 paper's artifact ([doi:10.5281/zenodo.10936488](https://doi.org/10.5281/zenodo.10936488)),
-as its Docker image has it, with one change: the Neo4j port its queries connect to comes from `GRAPHJS_BOLT_PORT`
-(7687 without it). `setup.sh` builds its parser. To run it:
+as its Docker image has it, with three changes that keep its detections:
+- The Neo4j port its queries connect to comes from `GRAPHJS_BOLT_PORT` (7687 without it).
+- It starts Neo4j only for a graph that has the edges its queries require (`pldi/detection/queries/precheck.py`). For
+  any other graph it writes the empty result that the queries give.
+- It continues as soon as Neo4j prints `Started.` (`launch_process_bg` reads Neo4j's output unbuffered).
+
+`setup.sh` builds its parser. To run it:
 
 ```bash
 ./graphjs --pldi -f <file_to_analyze> [-o <output>] [-s]

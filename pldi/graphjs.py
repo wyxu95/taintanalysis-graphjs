@@ -6,6 +6,8 @@ import sys
 import detection.neo4j_import.neo4j_management as neo4j_management
 import detection.neo4j_import.utils.timers as timers
 import detection.run as detection
+import detection.queries.my_utils.utils as query_utils
+import detection.queries.precheck as precheck
 import detection.utils as utils
 import constants
 
@@ -67,6 +69,12 @@ def build_graphjs_cmd(file_path, graph_output, silent=True):
 
 
 def run_queries(file_path, graph_path, run_path, summary_path, time_path, docker_mode):
+    if not precheck.may_match(graph_path):
+        print("[INFO] The graph lacks the edges that the queries require: no vulnerabilities detected.")
+        query_utils.save_output([], summary_path)
+        query_utils.save_output([], f"{os.path.splitext(summary_path)[0]}_detection.json")
+        return
+
     # Import MDG to Neo4j
     if docker_mode:
         neo4j_management.import_csv_docker(graph_path, run_path)
