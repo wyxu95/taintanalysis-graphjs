@@ -175,7 +175,7 @@ It takes one `.js` file, the options `-f`, `-o` and `-s`, and a local Neo4j, as 
 `--plus` analyzes code that the artifact's parser rejects or doesn't follow. Without it the parser writes the same graph
 as the artifact's.
 - **Syntax:** esprima 4 parses a file first, as a module and then as a script. `@babel/parser` parses what it rejects:
-  ES2018 and later, JSX, Flow. The syntax tree is rewritten into ES2017, with the positions of the file
+  ES2018 and later, JSX, Flow, and TypeScript by the extension of the file. The syntax tree is rewritten into ES2017, with the positions of the file
   (`pldi/parser/src/plus/`; `modernize.js` and `babel-lower.js` are FAST+'s, 718ee51).
 - **Code forms:** `await e`, `import` and `export`, `import("m")`, patterns with other names, defaults or patterns inside,
   and the calls of modules in compiled code (`(0, m.f)(e)`, `m.default.f(e)`) are rewritten into forms that the analysis

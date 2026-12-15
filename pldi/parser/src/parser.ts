@@ -28,7 +28,7 @@ function parse(filename: string, config: Config, fileOutput: string, silentMode:
         if (fileContent.slice(0, 2) === "#!") fileContent = fileContent.slice(fileContent.indexOf('\n'));
 
         // Parse AST
-        const ast = config.plus ? require("./plus/modern").parseModern(fileContent) : esprima.parseModule(fileContent, { loc: true, tolerant: true });
+        const ast = config.plus ? require("./plus/modern").parseModern(fileContent, filename) : esprima.parseModule(fileContent, { loc: true, tolerant: true });
         !silentMode && printStatus("AST Parsing");
 
         // Normalize AST

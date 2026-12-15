@@ -190,6 +190,7 @@ function moduleStatement(node: Node): Node[] {
         case "ExportNamedDeclaration":
             if (node.declaration) {
                 const d = node.declaration;
+                if (d.type === "BlockStatement") return [d]; // a TypeScript namespace (babel-lower.js)
                 const bound: Node[] = d.type === "VariableDeclaration" ? d.declarations.flatMap((v: Node) => boundNames(v.id)) : [d.id];
                 return [d, ...bound.map(n => exported(n.name, identifier(n.name, n), n))];
             }
@@ -281,7 +282,9 @@ function rewrite(node: Node): any {
     }
 }
 
-function parse(content: string): Node {
+function parse(content: string, fileName: string): Node {
+    const isTypeScript = /\.[cm]?tsx?$/.test(fileName);
+    const syntax = isTypeScript ? ["typescript", ...(fileName.endsWith("x") ? ["jsx"] : [])] : ["flow", "jsx"];
     const options = { loc: true, tolerant: true };
     try {
         return esprima.parseModule(content, options);
@@ -297,7 +300,7 @@ function parse(content: string): Node {
                 allowReturnOutsideFunction: true,
                 allowAwaitOutsideFunction: true,
                 allowImportExportEverywhere: true,
-                plugins: [["estree", { classFeatures: true }], "flow", "jsx", "decorators-legacy"]
+                plugins: [["estree", { classFeatures: true }], ...syntax, "decorators-legacy"]
             } as any).program));
         } catch (_) {
             throw e;
@@ -305,6 +308,6 @@ function parse(content: string): Node {
     }
 }
 
-export function parseModern(content: string): any {
-    return rewrite(modernize.fillHoles(parse(content)));
+export function parseModern(content: string, fileName: string): any {
+    return rewrite(modernize.fillHoles(parse(content, fileName)));
 }
