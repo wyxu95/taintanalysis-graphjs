@@ -195,7 +195,8 @@ as the artifact's.
 stay sources in every config: Graph.js analyzes one file at a time, so a value from another file is only seen as a
 parameter.
 
-`docs/pldi/empty-graphs.md` counts the files that the artifact's parser rejects.
+`docs/pldi/graphjs-plus.md` describes how the configuration of the benchmark's Graph.js+ was made and what each change
+does. `docs/pldi/empty-graphs.md` counts the files that the artifact's parser rejects.
 
 ---
 
