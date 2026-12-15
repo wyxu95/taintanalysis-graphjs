@@ -303,9 +303,10 @@ function captured(program: Node): void {
     declare(program.body, top);
     visit(program.body, top);
     found.forEach(d => {
-        if (!d.init || d.init.type === "Literal" || d.init.name === "undefined") {
-            d.init = at(d, { type: "CallExpression", callee: identifier("_captured", d), arguments: [] });
-        }
+        // these have an object of their own; the others are no object, or that of another variable
+        if (["ObjectExpression", "ArrayExpression", "NewExpression", "CallExpression"].includes(d.init?.type) || FUNCTIONS.has(d.init?.type)) return;
+        const isEmpty = !d.init || d.init.type === "Literal" || d.init.name === "undefined";
+        d.init = at(d, { type: "CallExpression", callee: identifier("_captured", d), arguments: isEmpty ? [] : [d.init] });
     });
 }
 

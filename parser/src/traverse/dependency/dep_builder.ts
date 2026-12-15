@@ -51,7 +51,8 @@ function handleAssignmentExpression(stmtId: number, stmt: GraphNode, left: Graph
             // --plus: a variable of an outer function also has the value that is assigned here
             if (outer.length) {
                 trackers.storeGetObjectLocations(left.obj.name, stmt.functionContext).forEach((location: number) => {
-                    outer.forEach((o: number) => { trackers.graphCreateDependencyEdge(location, o, DependencyFactory.DVar(left.obj.name, location)); });
+                    // an object of the variable, not one that it shares with another variable
+                    outer.filter((o: number) => trackers.graphGetNode(o)?.identifier?.includes(`.${left.obj.name}-`)).forEach((o: number) => { trackers.graphCreateDependencyEdge(location, o, DependencyFactory.DVar(left.obj.name, location)); });
                 });
             }
             return trackers;

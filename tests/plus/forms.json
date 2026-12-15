@@ -2356,6 +2356,43 @@
     "module.exports=function(x){ const r=h(x); cp.exec(r.p) }"
    ],
    "expected": "nothing"
+  },
+  "callback adds to a copy, the copy": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const base='/tmp/';",
+    "module.exports=function(x){ let p=base; x.forEach(v=>{ p+=v }); fs.mkdirSync(p) }"
+   ],
+   "expected": "report"
+  },
+  "callback adds to a copy, the original": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const base='/'+foo();",
+    "module.exports=function(x){ let p=base; x.forEach(v=>{ p+=v }); }",
+    "function b(){ fs.mkdirSync(base) }"
+   ],
+   "expected": "nothing"
+  },
+  "callback assigns a copy of a parameter": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "module.exports=function(x){ let p=x.dir; foo(()=>{ p='a' }); fs.mkdirSync(p) }"
+   ],
+   "expected": "report"
+  },
+  "callback assigns a module function": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "let run=cp.exec;",
+    "function init(){ run=foo() }",
+    "module.exports=function(x){ run(x) }"
+   ],
+   "expected": "report"
   }
  }
 }
