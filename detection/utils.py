@@ -27,7 +27,7 @@ def launch_process(command: str, args: str, output_file=None):
 # Launch process in background (with timeout)
 def launch_process_bg(command: str, args: str, timeout, wait_for_output=None, output_file=None):
 	command_args = [command] + args.split(" ")
-	process = subprocess.Popen(command_args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.PIPE)
+	process = subprocess.Popen(command_args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.PIPE, bufsize=0)
 	stdout = ""
 
 	if wait_for_output:

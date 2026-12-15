@@ -149,6 +149,21 @@ graphjs-results
 └── taint_summary_detection.json (detection results)
 ```
 
+### Shorter running time (`--new`)
+
+```bash
+./graphjs --new -f <package folder or file> [-o <output>] [-s]
+```
+
+`--new` runs this version of Graph.js (formalsec/graphjs 41badf5) and starts Neo4j only for a graph that has the edges its
+queries require (`detection/queries/precheck.py`). For the other graphs it writes the same files, without detections.
+
+The start of Neo4j reads Neo4j's output unbuffered, so that "Started." is seen when it comes, with and without `--new`.
+
+The authors use this version in Explode.js: Marques et al., *Automated Exploit Generation for Node.js Packages*, PLDI 2025,
+[doi:10.1145/3729304](https://doi.org/10.1145/3729304). The repository of Explode.js has it as its submodule
+`vendor/graphjs` (c046281, the same code as 41badf5).
+
 ### The PLDI 2024 artifact's Graph.js (`--pldi`)
 
 `pldi/` holds the Graph.js of the PLDI 2024 paper's artifact ([doi:10.5281/zenodo.10936488](https://doi.org/10.5281/zenodo.10936488)),
