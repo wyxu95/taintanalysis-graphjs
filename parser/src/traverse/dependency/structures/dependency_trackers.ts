@@ -1,6 +1,6 @@
 import { type Graph } from "../../graph/graph";
 import { GraphNode } from "../../graph/node";
-import { deepCopyStore, getAllASTNodes, getASTNode, getNextLocationName } from "../../../utils/utils";
+import { PLUS, deepCopyStore, getAllASTNodes, getASTNode, getNextLocationName } from "../../../utils/utils";
 import * as DependencyFactory from "../dep_factory";
 import { type Dependency } from "../dep_factory";
 import { type Identifier } from "estree";
@@ -193,7 +193,7 @@ export class DependencyTracker {
     // Check if a function call is a require (lazy or not) and if so, add to corresponding structures
     checkRequires(functionName: string, callNode: GraphNode, variable: Identifier): void {
         // If function call is a simple require, add require to RequireChainEntry
-        if (functionName === "require") {
+        if (functionName === "require" && !(PLUS && !callNode.obj.arguments.length)) {
             const packageName = getAllASTNodes(callNode, "arg")[0];
             const variableName: string = `${callNode.functionContext}.${variable.name}`
             this.addRequireChainEntry(variableName, packageName.obj.value);
@@ -409,7 +409,7 @@ export class DependencyTracker {
         const mergedKeys: string[] = Array.from(mergedStore.keys());
 
         storeB.forEach((value: number[], key: string) => {
-            if (!mergedKeys.includes(key)) {
+            if (PLUS ? !mergedStore.has(key) : !mergedKeys.includes(key)) {
                 // include all pairs in storeB that were not in storeA
                 mergedStore.set(key, value);
             } else {

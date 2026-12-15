@@ -31,7 +31,7 @@ function parse(filename: string, config: Config, fileOutput: string, silentMode:
         if (fileContent.slice(0, 2) === "#!") fileContent = fileContent.replace(/^#!(.*\r?\n)/, '\n')
 
         // Parse AST
-        const ast = esprima.parseModule(fileContent, { loc: true, tolerant: true });
+        const ast = config.plus ? require("./plus/modern").parseModern(fileContent, filename) : esprima.parseModule(fileContent, { loc: true, tolerant: true });
         !silentMode && printStatus("AST Parsing");
 
         // Normalize AST
@@ -164,6 +164,8 @@ const argv = yargs(process.argv.slice(2))
     .option('if', { alias: 'ignore_func', desc: 'Set array of functions to ignore in graph figure', type: 'array', implies: 'graph' })
     // Select if code should be displayed in each graph statement (otherwise AST values are shown)
     .option('sc', { alias: 'show_code', desc: 'Show the code in each statement in graph figure', type: 'boolean', implies: 'graph' })
+    // Graph.js+: newer syntax, ES modules, await (see plus/modern.ts)
+    .option('plus', { desc: 'Analyze syntax after ES2017, ES modules and await', type: 'boolean' })
     // Select to run in silent mode
     .option('silent', { desc: 'Silent mode (not verbose)', type: 'boolean' })
     // Examples
@@ -186,8 +188,11 @@ if (!fs.existsSync(configFile)) console.error(`${configFile} is not a valid conf
 
 // Generate code property graph
 const config = readConfig(configFile);
+config.plus = argv.plus ?? false;
 
-const depTree = dependencyTree({
+// --plus runs on every file of a package, with the parameters of all functions as sources: a sink in a required file is
+// found in the run on that file
+const depTree = config.plus ? { [path.resolve(filename)]: {} } : dependencyTree({
     filename,
     directory: path.dirname(filename)
 });
@@ -197,7 +202,7 @@ const graph = traverseDependencyGraph(depTree, config, path.dirname(normalizedPa
 if (!graph) console.error(`Unable to generate code property graph`);
 
 // Generate output files
-const graphOptions = { ignore: argv.i ?? [], ignore_func: argv.if ?? [], show_code: argv.sc ?? false };
+const graphOptions = { ignore: argv.i ?? [], ignore_func: argv.if ?? [], show_code: argv.sc ?? false, plus: argv.plus ?? false };
 
 if (argv.csv) {
     graph.outputManager = new OutputManager(graphOptions, new CSVOutput());

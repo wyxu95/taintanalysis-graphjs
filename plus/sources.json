@@ -1,0 +1,45 @@
+{
+    "commandargs": [
+        {"source": "argv", "type": "global", "object": "process"},
+        {"source": "argv", "type": "global", "object": "node:process"}
+    ],
+    "environment": [
+        {"source": "env", "type": "global", "object": "process"},
+        {"source": "env", "type": "global", "object": "node:process"}
+    ],
+    "stdin": [
+        {"source": "stdin", "type": "global", "object": "process"},
+        {"source": "stdin", "type": "global", "object": "node:process"}
+    ],
+    "file": [
+        {"source": "readFileSync", "type": "call", "packages": [{"package": "fs"}, {"package": "node:fs"}, {"package": "fs-extra"}, {"package": "graceful-fs"}]},
+        {"source": "readlinkSync", "type": "call", "packages": [{"package": "fs"}, {"package": "node:fs"}, {"package": "fs-extra"}, {"package": "graceful-fs"}]},
+        {"source": "realpathSync", "type": "call", "packages": [{"package": "fs"}, {"package": "node:fs"}, {"package": "fs-extra"}, {"package": "graceful-fs"}]},
+        {"source": "readdirSync", "type": "call", "packages": [{"package": "fs"}, {"package": "node:fs"}, {"package": "fs-extra"}, {"package": "graceful-fs"}]},
+        {"source": "globSync", "type": "call", "packages": [{"package": "fs"}, {"package": "node:fs"}, {"package": "fs-extra"}, {"package": "graceful-fs"}]},
+        {"source": "openAsBlob", "type": "call", "packages": [{"package": "fs"}, {"package": "node:fs"}, {"package": "fs-extra"}, {"package": "graceful-fs"}]},
+        {"source": "readFile", "type": "call", "packages": [{"package": "fs/promises"}, {"package": "node:fs/promises"}, {"package": "fs.promises"}, {"package": "node:fs.promises"}, {"package": "fs-extra"}, {"package": "fs-extra.promises"}, {"package": "graceful-fs.promises"}]},
+        {"source": "readlink", "type": "call", "packages": [{"package": "fs/promises"}, {"package": "node:fs/promises"}, {"package": "fs.promises"}, {"package": "node:fs.promises"}, {"package": "fs-extra"}, {"package": "fs-extra.promises"}, {"package": "graceful-fs.promises"}]},
+        {"source": "realpath", "type": "call", "packages": [{"package": "fs/promises"}, {"package": "node:fs/promises"}, {"package": "fs.promises"}, {"package": "node:fs.promises"}, {"package": "fs-extra"}, {"package": "fs-extra.promises"}, {"package": "graceful-fs.promises"}]},
+        {"source": "readdir", "type": "call", "packages": [{"package": "fs/promises"}, {"package": "node:fs/promises"}, {"package": "fs.promises"}, {"package": "node:fs.promises"}, {"package": "fs-extra"}, {"package": "fs-extra.promises"}, {"package": "graceful-fs.promises"}]},
+        {"source": "glob", "type": "call", "packages": [{"package": "fs/promises"}, {"package": "node:fs/promises"}, {"package": "fs.promises"}, {"package": "node:fs.promises"}, {"package": "fs-extra"}, {"package": "fs-extra.promises"}, {"package": "graceful-fs.promises"}]}
+    ],
+    "remote": [
+        {"source": "connect", "type": "call", "packages": [{"package": "net"}, {"package": "node:net"}, {"package": "tls"}, {"package": "node:tls"}]},
+        {"source": "createConnection", "type": "call", "packages": [{"package": "net"}, {"package": "node:net"}]},
+        {"source": "Socket", "type": "call", "packages": [{"package": "net"}, {"package": "node:net"}]},
+        {"source": "TLSSocket", "type": "call", "packages": [{"package": "tls"}, {"package": "node:tls"}]},
+        {"source": "fetch", "type": "call", "packages": [{"package": "fetch"}, {"package": "globalThis"}]}
+    ],
+    "ghaction": [
+        {"source": "getInput", "type": "call", "packages": [{"package": "@actions/core"}]},
+        {"source": "getMultilineInput", "type": "call", "packages": [{"package": "@actions/core"}]},
+        {"source": "payload", "type": "global", "object": "@actions/github.context"},
+        {"source": "getExecOutput", "type": "call", "packages": [{"package": "@actions/exec"}]}
+    ],
+    "vsplugin": [
+        {"source": "getConfiguration", "type": "call", "packages": [{"package": "vscode.workspace"}]},
+        {"source": "readFile", "type": "call", "packages": [{"package": "vscode.workspace.fs"}]},
+        {"source": "findFiles", "type": "call", "packages": [{"package": "vscode.workspace"}]}
+    ]
+}

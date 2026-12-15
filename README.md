@@ -164,6 +164,36 @@ The authors use this version in Explode.js: Marques et al., *Automated Exploit G
 [doi:10.1145/3729304](https://doi.org/10.1145/3729304). The repository of Explode.js has it as its submodule
 `vendor/graphjs` (c046281, the same code as 41badf5).
 
+### Graph.js+ (`--plus`, `--config`)
+
+```bash
+./graphjs --plus --config <config.json> -f <file_to_analyze> [-o <output>] [-s]
+```
+
+`--plus` runs this version, with `--new`, on one file, and analyzes code that its parser rejects or doesn't follow. A
+package is analyzed by a run on each of its files. Without `--plus` the parser writes the same graph as before.
+- **Syntax:** esprima 4 parses a file first, as a module and then as a script. `@babel/parser` (the dependency
+  `babel-parser-plus`) parses what it rejects: ES2018 and later, JSX, Flow, and TypeScript by the extension of the file. The
+  syntax tree is rewritten into ES2017, with the positions of the file (`parser/src/plus/`; `modernize.js` and
+  `babel-lower.js` are FAST+'s, 718ee51).
+- **Code forms:** `await e`, `import` and `export`, `import("m")`, patterns with other names, defaults or patterns inside,
+  and the calls of modules in compiled code (`(0, m.f)(e)`, `m.default.f(e)`) are rewritten into forms that the analysis
+  follows (`modern.ts`). `arguments[0]` is a parameter.
+- **Graph files:** names with quotes and literals over several lines are written so that Neo4j reads them.
+- **Time:** the analysis copies and merges its state faster, with the same graph.
+
+The parameters of all functions are sources, so a sink in a required file is found in the run on that file.
+
+`--config` takes a file in the format of `config.json`, which is the default. Two more types of sources:
+
+| source | meaning |
+|---|---|
+| `{"source": "argv", "type": "global", "object": "process"}` | the property of the global variable or module |
+| `{"source": "readFileSync", "type": "call", "packages": [{"package": "fs"}]}` | what a call of the function returns |
+
+`plus/sources.json` holds the sources of each category (`commandargs`, `environment`, `file`, `stdin`, `remote`,
+`ghaction`, `vsplugin`, named as in jelly-taint), to be added to the `sources` of a config.
+
 ### The PLDI 2024 artifact's Graph.js (`--pldi`)
 
 `pldi/` holds the Graph.js of the PLDI 2024 paper's artifact ([doi:10.5281/zenodo.10936488](https://doi.org/10.5281/zenodo.10936488)),

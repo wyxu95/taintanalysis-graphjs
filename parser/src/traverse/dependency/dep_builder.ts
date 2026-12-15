@@ -10,7 +10,7 @@ import { type Config } from "../../utils/config_reader";
 import { type PackageOperation, type SummaryDependency } from "../../utils/summary_reader";
 import { type FContexts } from "../cfg_builder";
 import { getFunctionName } from "./utils/nodes";
-import { checkIfSink, checkIfSource } from "./utils/taint_nodes";
+import { checkIfCallSource, checkIfSink, checkIfSource, isGlobalSource } from "./utils/taint_nodes";
 
 export interface PDGReturn {
     graph: Graph
@@ -133,7 +133,8 @@ function handleMemberExpression(stmtId: number, stmt: GraphNode, variable: Ident
     }
 
     // It may happen that we are using a "global" obj such as exports that is supposed to exist in the scope
-    if (!objectLocations.length && obj.type === "Identifier") {
+    // --plus: `arguments` stands for the parameters, see below
+    if (!objectLocations.length && obj.type === "Identifier" && !(config.plus && objName === "arguments")) {
         objectLocations.push(trackers.createNewObject(stmtId, stmt.functionContext, obj.obj))
     }
 
@@ -143,6 +144,11 @@ function handleMemberExpression(stmtId: number, stmt: GraphNode, variable: Ident
     // Add Prop
     const propertyLocations: number[] = trackers.addProp(objectLocations, objName, propName, stmt.functionContext, stmtId, deps)
     checkIfSource(propertyLocations, config, trackers, stmtId, prop)
+    if (isGlobalSource(objName, propName, stmt.functionContext, config, trackers)) {
+        // The global object has no location: the variable gets an object of its own
+        if (!propertyLocations.length) propertyLocations.push(trackers.createNewObject(stmtId, stmt.functionContext, variable));
+        propertyLocations.forEach((location: number) => { trackers.addTaintedNodeEdge(location, stmtId, -1); });
+    }
 
     objectLocations.forEach((location: number) => {
         const objectLocation: GraphNode | undefined = trackers.graphGetNode(location);
@@ -323,6 +329,7 @@ function handleCallStatement(stmtId: number, functionContext: number, variable: 
     }
 
     checkIfSink(calleeName, functionName, functionContext, callNode, deps, stmtId, config, trackers)
+    checkIfCallSource(calleeName, functionName, functionContext, callNode, returnLocation, stmtId, config, trackers)
 
     // Create sinks when promisify(exec) e.g.
     const varDeps = deps.filter(dep => DependencyFactory.isDVar(dep));

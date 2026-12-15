@@ -27,10 +27,11 @@ def traverse_graph(
     query_type,
     reconstruct_types=False,
     bolt_port=int(os.environ.get("GRAPHJS_BOLT_PORT", 7687)),
-    optimized=True
+    optimized=True,
+    config_path=None
 ):
     neo4j_connection_string = "bolt://127.0.0.1:" + str(bolt_port)
-    config = utils.read_config()
+    config = utils.read_config(config_path)
     detection_file_name = f'{os.path.splitext(os.path.basename(taint_summary_output))[0]}_detection.json'
     detection_output = os.path.join(os.path.dirname(taint_summary_output), detection_file_name)
     utils.init_intermediate_output(detection_output)

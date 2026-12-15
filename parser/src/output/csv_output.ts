@@ -7,6 +7,12 @@ import { type GraphEdge } from "../traverse/graph/edge";
 import { type Literal } from "estree";
 import escodegen from "escodegen";
 
+function quoted(field: any): any {
+    if (typeof field !== "string") return field;
+    const line = field.replace(/[\r\n]+/g, " ").replace(/¿/g, "?");
+    return line.startsWith('"') ? `"${line.replace(/"/g, '""')}"` : line;
+}
+
 export class CSVOutput extends OutputWriter {
     private showCode: any;
     output(graph: Graph, options: any, fileDir: string): void {
@@ -78,7 +84,7 @@ export class CSVOutput extends OutputWriter {
             // label
             n.push(node.type);
 
-            nodesWriteStream.write(`${n.join("¿")}\n`);
+            nodesWriteStream.write(`${(options.plus ? n.map(quoted) : n).join("¿")}\n`);
         });
         nodesWriteStream.close();
 
@@ -138,7 +144,7 @@ export class CSVOutput extends OutputWriter {
             if (edge.isPropertyDependency) e.push(edge.isPropertyDependency);
             else e.push(false);
 
-            edgesWriteStream.write(`${e.join("¿")}\n`);
+            edgesWriteStream.write(`${(options.plus ? e.map(quoted) : e).join("¿")}\n`);
         });
         edgesWriteStream.close();
     }

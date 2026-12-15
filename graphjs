@@ -76,6 +76,12 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     # This version with a shorter running time
     parser.add_argument("--new", action="store_true",
                         help="Start Neo4j only for a graph that has the edges the queries require.")
+    # Sources and sinks
+    parser.add_argument("--config", type=os.path.abspath, default=constants.CONFIG_FILE,
+                        help="Path to the configuration file with the sources and sinks.")
+    # Graph.js+
+    parser.add_argument("--plus", action="store_true",
+                        help="Analyze one file, with syntax after ES2017, ES modules and await (implies --new).")
     # Graph.js of the PLDI 2024 artifact (pldi/)
     parser.add_argument("--pldi", action="store_true",
                         help="Run the Graph.js of the PLDI 2024 artifact (pldi/) instead; takes only -f, -o and -s.")
@@ -153,17 +159,19 @@ def check_arguments(file_path, output_path, graph_output, run_output, dirty):
         os.mkdir(run_output)  # Create run output folder (neo4j stats)
 
 
-def build_graphjs_cmd(file_path, graph_output, silent=True):
+def build_graphjs_cmd(file_path, graph_output, silent=True, config_path=None, plus=False):
     # os.system(f"tsc --project {parser_main_path}")  # Make sure graphjs is in the latest compiled version
     abs_input_file = os.path.abspath(file_path)  # Get absolute input file
+    options = (f" -c {config_path}" if config_path else "") + (" --plus" if plus else "")
+    node_options = "--stack-size=7000 " if plus else ""  # of the 8 MB that the system gives; 1 MB without it
     if silent:
-        return ["node", f"{mdg_generator_path} -f {abs_input_file} -o {graph_output} --csv --silent"]
+        return ["node", f"{node_options}{mdg_generator_path} -f {abs_input_file} -o {graph_output} --csv --silent{options}"]
     else:
-        return ["node", f"{mdg_generator_path} -f {abs_input_file} -o {graph_output} --csv --silent --graph --i=AST"]
+        return ["node", f"{node_options}{mdg_generator_path} -f {abs_input_file} -o {graph_output} --csv --silent --graph --i=AST{options}"]
 
 
 def run_queries(file_path, graph_path, run_path, summary_path, time_path,
-                generate_exploit, query_type, optimized, skip_neo4j=False):
+                generate_exploit, query_type, optimized, skip_neo4j=False, config_path=None):
     if skip_neo4j and not precheck.may_match(graph_path):
         print("[INFO] The graph lacks the edges that the queries require: no vulnerabilities detected.")
         query_utils.save_output([], summary_path)
@@ -183,12 +191,13 @@ def run_queries(file_path, graph_path, run_path, summary_path, time_path,
         time_path,
         query_type,
         generate_exploit,
-        optimized=optimized
+        optimized=optimized,
+        config_path=config_path
     )
 
 
 def run_graph_js(file_path, output_path, query_type, with_types=False, generate_exploit=False, silent=True, dirty=False, optimized=False,
-                 skip_neo4j=False):
+                 skip_neo4j=False, config_path=None, plus=False):
     # Get absolute paths
     file_path = os.path.abspath(file_path)
     # Generate default output path
@@ -207,7 +216,7 @@ def run_graph_js(file_path, output_path, query_type, with_types=False, generate_
         file_path = get_index_file(file_path)
 
     # Build MDG
-    graphjs_cmd = build_graphjs_cmd(file_path, graph_output, silent)
+    graphjs_cmd = build_graphjs_cmd(file_path, graph_output, silent, config_path, plus)
     print("[STEP 1] MDG: Generating...")
     start_time = timers.start_timer()
     utils.launch_process(graphjs_cmd[0], graphjs_cmd[1])
@@ -217,7 +226,7 @@ def run_graph_js(file_path, output_path, query_type, with_types=False, generate_
     # Execute Graph Traversals (Queries)
     print("[STEP 2] Queries: Importing the graph...")
     run_queries(file_path, graph_output, run_output, summary_path, time_output,
-                (with_types or generate_exploit), query_type, optimized, skip_neo4j)
+                (with_types or generate_exploit), query_type, optimized, skip_neo4j, config_path)
     print("[STEP 3] Queries: Completed.")
 
 
@@ -225,4 +234,4 @@ if __name__ == "__main__":
     # Parse arguments
     args = parse_arguments()
     run_graph_js(args.file, args.output, args.query_type, args.with_types, args.exploit, args.silent, args.dirty, args.optimized,
-                 args.new)
+                 args.new or args.plus, args.config, args.plus)
