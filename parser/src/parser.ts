@@ -100,6 +100,7 @@ function traverseDependencyGraph(depGraph: any, config: Config, normalizedOutput
 
         // add the exported functions to cpg to generate the final graph
         trackers.callNodesList.forEach((callNode: GraphNode) => {
+            if (config.plus) return; // one file: path.js, which requires "path", is not that module
             const { calleeName, functionName } = getFunctionName(callNode);
 
             let [module, propertiesToTraverse] = findCorrespondingFile(calleeName, callNode.functionContext, trackers);
