@@ -76,10 +76,10 @@ The parameters stay sources for every role. Graph.js analyzes one file at a time
 only seen as a parameter. The roles add sources, and they do not narrow the parameters.
 
 **Third-party packages.** What the published Graph.js has for a package stays; the configuration adds none. The benchmark's
-option `--packages listed` adds the packages of `evaluation-pipeline/misc/packages.json`. Graph.js takes the parameters of
-every function as sources, as published, so the request of an Express or Koa handler and the arguments of an MCP tool are
-sources with and without the option. The option adds only the @actions rows (`plus/packages.json`) and fs-extra and
-graceful-fs.
+option `--packages listed` adds the packages of `evaluation-pipeline/misc/packages.json`; `--plus` with it is called
+Graph.js++. Graph.js takes the parameters of every function as sources, as published, so the request of an Express or Koa
+handler and the arguments of an MCP tool are sources with and without the option. The option adds only the @actions rows
+(`plus/packages.json`) and fs-extra and graceful-fs.
 
 **Files.** `.js`, `.cjs`, `.mjs`, `.jsx`, `.ts`, `.cts`, `.mts`, `.tsx` without declaration files, and the programs that `bin`
 of package.json names without an extension, outside node_modules; the entries of the package first. Each file is a run of
@@ -122,10 +122,9 @@ faster. On 989 stored graphs of single files, the search gave the same detection
 **Limits of a run.** A stack of 7 MB and a heap of 8000 MB for the parser; names with quotes in the graph's CSV files;
 `require()` without arguments.
 
-**Crashes of the newest version.** In package mode, two places of the code that links files end the parser with an error:
-`result[property]` in `retrieveFunctionGraph` (`parser/src/utils/multifile.ts`) and `params[index + 1].identifier`
-(`parser/src/parser.ts`). `--new` keeps them, and its full run counts them. `--plus` analyzes each file on its own and doesn't
-run this code (repair 4).
+**Errors of the newest version.** In package mode, 352 of the 1278 cases end with an error, 316 of them in the code that links
+files (`docs/graphjs-new.md`). `--new` keeps these errors. `--plus` analyzes each file on its own and doesn't run this code
+(repair 4).
 
 ## Effect of each change
 

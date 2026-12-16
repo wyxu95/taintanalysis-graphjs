@@ -199,6 +199,7 @@ on that file. Without `--plus` the parser writes the same graph as before.
 named as in jelly-taint), to be added to the `sources` of a config: Node.js and the API of VS Code. `plus/packages.json` holds
 those of third-party packages (`ghaction`: @actions/core and @actions/github), for a config that asks for them.
 
+`docs/graphjs-new.md` counts how `--new` ends on the benchmark, with the places of its errors.
 `docs/graphjs-plus.md` describes how the configuration of the benchmark's Graph.js+ was made and what each change does.
 `tests/plus/run.py` runs `--plus` on 313 small programs and compares what it reports.
 
