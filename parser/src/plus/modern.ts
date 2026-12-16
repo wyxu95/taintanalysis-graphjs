@@ -366,7 +366,8 @@ function rewrite(node: Node): any {
             } else if (callee.type === "Import") {
                 node.callee = identifier("import", callee);
             }
-            node.arguments = spread(node.arguments);
+            // `this` as an argument: the analysis knows it as a variable
+            node.arguments = spread(node.arguments).map((a: Node) => a.type === "ThisExpression" ? identifier("this", a) : a);
             return nativeCall(node);
         }
         case "NewExpression":

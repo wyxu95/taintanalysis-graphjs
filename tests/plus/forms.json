@@ -1570,7 +1570,7 @@
     "const path=require(\"path\");",
     "module.exports=async function(x){ const r=await (async()=>{ return x })(); cp.exec(r) }"
    ],
-   "expected": "missed"
+   "expected": "report"
   },
   "Array.from": {
    "code": [
@@ -2172,7 +2172,7 @@
     "const fs=require(\"fs\");",
     "module.exports=async function(o){ const r=await (async()=>{ return o })(); cp.exec(r) }"
    ],
-   "expected": "missed"
+   "expected": "report"
   },
   "default param": {
    "code": [
@@ -2391,6 +2391,107 @@
     "let run=cp.exec;",
     "function init(){ run=foo() }",
     "module.exports=function(x){ run(x) }"
+   ],
+   "expected": "report"
+  },
+  "callback reassigns a path": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){",
+    "  let p=path.join('.',x.url);",
+    "  fb(function(){ p=path.join(p,'index.html'); fs.readFile(p,()=>{}) });",
+    "}"
+   ],
+   "expected": "report"
+  },
+  "callback trims its variable": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ let p=x.a; fb(function(){ p=p.trim(); cp.exec(p) }); }"
+   ],
+   "expected": "report"
+  },
+  "callback reads into its variable": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ let p=x.a; fb(function(){ p=fs.readFileSync(p) }); }"
+   ],
+   "expected": "report"
+  },
+  "same variable in a function": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ let p=x.a; p=path.join(p,'b'); p=p.trim(); fs.readFile(p,()=>{}) }"
+   ],
+   "expected": "report"
+  },
+  "helper returns a source": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const path=require(\"path\");",
+    "function h(){ return process.env.X }",
+    "cp.exec(h());"
+   ],
+   "expected": "report"
+  },
+  "helper returns a variable of the outer function": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){ function h(){ return x.a+'b' } const p=h(); cp.exec(p) }"
+   ],
+   "expected": "report"
+  },
+  "helper builds its result in a callback": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const path=require(\"path\");",
+    "function h(q){ let s='a'; fe(q.split('.'),function(i){ s+=i }); return s }",
+    "module.exports=function(x){ const p=h(x); cp.exec(p) }"
+   ],
+   "expected": "report"
+  },
+  "helper returns its parameter, constant argument": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const path=require(\"path\");",
+    "function h(q){ return 'a'+q }",
+    "cp.exec(h('b'));"
+   ],
+   "expected": "nothing"
+  },
+  "callback replaces a path in one branch": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const path=require(\"path\");",
+    "module.exports=function(x){",
+    "  let p=x.url;",
+    "  fb(function(){ if(p=='/'){ p='/'+d[0] } const q=process.cwd()+p; fs.readFile(q,()=>{}) });",
+    "}"
+   ],
+   "expected": "report"
+  },
+  "this as an argument": {
+   "code": [
+    "const cp=require(\"child_process\");",
+    "const fs=require(\"fs\");",
+    "const path=require(\"path\");",
+    "function h(o){ return 'a'+o.c }",
+    "function K(c){ this.c=c }",
+    "K.prototype.go=function(){ const p=h(this); cp.exec(p) }"
    ],
    "expected": "report"
   }

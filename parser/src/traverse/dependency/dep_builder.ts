@@ -49,11 +49,13 @@ function handleAssignmentExpression(stmtId: number, stmt: GraphNode, left: Graph
             const outer: number[] = config.plus && capturedNames.has(left.obj.name) ? trackers.storeGetOuterLocations(left.obj.name, stmt.functionContext) : [];
             trackers = handleVariableAssignment(stmtId, stmt, left, right, config, trackers);
             // --plus: a variable of an outer function also has the value that is assigned here
-            if (outer.length) {
+            // an object of the variable, not one that it shares with another variable
+            const own: number[] = outer.filter((o: number) => trackers.graphGetNode(o)?.identifier?.includes(`.${left.obj.name}-`));
+            if (own.length) {
                 trackers.storeGetObjectLocations(left.obj.name, stmt.functionContext).forEach((location: number) => {
-                    // an object of the variable, not one that it shares with another variable
-                    outer.filter((o: number) => trackers.graphGetNode(o)?.identifier?.includes(`.${left.obj.name}-`)).forEach((o: number) => { trackers.graphCreateDependencyEdge(location, o, DependencyFactory.DVar(left.obj.name, location)); });
+                    own.forEach((o: number) => { trackers.graphCreateDependencyEdge(location, o, DependencyFactory.DVar(left.obj.name, location)); });
                 });
+                trackers.storeDelete(left.obj.name, stmt.functionContext); // a later read finds the outer one, with both values
             }
             return trackers;
         }
@@ -275,19 +277,26 @@ function handleCallStatement(stmtId: number, functionContext: number, variable: 
     // Map call arguments (variables passed to the call map to the arguments of the called function definition)
     [trackers, success] = mapCallArguments(callNode, functionContext, functionName, calleeName, stmtId, config, trackers, callNodeObj);
 
+    // --plus: what the call reads, before its result has a place: in x = f(x) the x on the right is the old one
+    const argLocations: number[][] | undefined = PLUS
+        ? getAllASTNodes(callNode, "arg").map((arg: GraphNode) => arg.identifier ? trackers.getObjectVersions(arg.identifier, callNode.functionContext) : [])
+        : undefined;
+    const calleeLocation: number | undefined = PLUS ? trackers.storeGetObjectLocations(calleeName, callNode.functionContext).slice(-1)[0] : undefined;
+    const readDeps: Dependency[] | undefined = PLUS ? evalDep(trackers, stmtId, callNode) : undefined;
+
     // Create new object for the new variable (return of the call)
     const returnLocation = trackers.createNewObject(stmtId, functionContext, variable);
     trackers.graphCreatePDGReturnEdge(callNodeObjId, returnLocation);
 
     // Process dependencies of the call
-    const deps: Dependency[] = evalDep(trackers, stmtId, callNode); // Dependencies of the arguments
+    const deps: Dependency[] = readDeps ?? evalDep(trackers, stmtId, callNode); // Dependencies of the arguments
 
     // 1. If callee is not a member expression, create dependencies from the arguments to the return object
     if (callNode.obj.callee.type !== "MemberExpression") {
         /* empty */
     } else if (callNode.obj.callee.type === "MemberExpression") {
         // Get callee object (e.g. path in path.call(args))
-        let latestCalleeObj = trackers.graphGetNode(trackers.storeGetObjectLocations(calleeName, callNode.functionContext).slice(-1)[0])
+        let latestCalleeObj = trackers.graphGetNode(calleeLocation ?? trackers.storeGetObjectLocations(calleeName, callNode.functionContext).slice(-1)[0])
         // Get summary for the function
         const functionSummary: SummaryDependency[] | undefined = config.summaries.arrays.get(functionName);
         // If function summary exists, process dependencies according to summary
@@ -338,9 +347,9 @@ function handleCallStatement(stmtId: number, functionContext: number, variable: 
     // we assign the value of * to the parameter to ensure that taint paths aren't lost
     if (!success) {
         const callArgs: GraphNode[] = getAllASTNodes(callNode, "arg");
-        callArgs.forEach((callArg: GraphNode) => {
+        callArgs.forEach((callArg: GraphNode, i: number) => {
             if (callArg.identifier) {
-                const callArgumentLocations: number[] = trackers.getObjectVersions(callArg.identifier, callNode.functionContext);
+                const callArgumentLocations: number[] = argLocations?.[i] ?? trackers.getObjectVersions(callArg.identifier, callNode.functionContext);
                 callArgumentLocations.forEach((location: number) => {
                     const callArgumentNode = trackers.graphGetNode(location);
                     if (callArgumentNode?.identifier) {

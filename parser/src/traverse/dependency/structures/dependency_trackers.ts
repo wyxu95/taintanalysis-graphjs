@@ -380,6 +380,10 @@ export class DependencyTracker {
         return []
     }
 
+    storeDelete(name: string, context: number): void {
+        this.store.delete(`${context}.${name}`);
+    }
+
     /*
     * Returns the locations of an object with name "name" of the functions around some context
     */

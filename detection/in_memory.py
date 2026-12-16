@@ -13,6 +13,11 @@ from .queries.my_utils import utils
 from .queries.precheck import read_csv
 
 
+def variable(name):
+    """92.x of 92.x-o17: the parser makes new objects for the parameters when it goes through a function again"""
+    return name.rsplit("-o", 1)[0]
+
+
 class Graph:
     def __init__(self, graph_dir):
         self.label, self.name, self.location = {}, {}, {}
@@ -23,12 +28,12 @@ class Graph:
             if start in self.label and end in self.label:
                 self.out[start].append((label, rel_type, name, end))
                 self.into[end].append((label, rel_type, name, start))
-        self.valid = set()  # the names of the arguments of a call that reach its result: (call, name)
+        self.valid = set()  # the parameters of a call that reach its result: (call, name)
         self.mark_valid_arguments()
         # process_cg: the parameters and the other sources
         self.sources = {e for n in self.label if self.label[n] == "TAINT_SOURCE"
                         for e in self.targets(n, "PDG", "TAINT") if self.label[e] == "PDG_OBJECT"}
-        self.tainted = self.reachable(self.sources)
+        self.tainted = self.reachable()
 
     def targets(self, node, label, rel_type=None, name=None):
         return [e for lb, t, n, e in self.out[node] if lb == label and rel_type in (None, t) and name in (None, n)]
@@ -38,27 +43,54 @@ class Graph:
 
     def passes(self, rel_type, name, end):
         """NOT edge.RelationType = "ARG" OR edge.valid = true"""
-        return rel_type != "ARG" or name in ("this", "undefined") or (end, name) in self.valid
+        return rel_type != "ARG" or name in ("this", "undefined") or (end, variable(name)) in self.valid
 
-    def reachable(self, nodes):
-        """The nodes, and those that a path of PDG edges connects to them."""
-        seen, todo = set(nodes), list(nodes)
+    def context(self, node):
+        """The function of an object: 92 of 92.x-o17"""
+        return self.name[node].split(".", 1)[0]
+
+    def reachable(self):
+        """
+        The sources, and the nodes that a path of PDG edges connects to them. A function that returns other data than that
+        of its parameters (process.env, a variable around it, what a callback in it adds) gives them to each call; the
+        Cypher queries only know the arguments. So each node has the function whose parameters reach it, or None for more.
+        """
+        calls = defaultdict(set)  # function: the results of its calls
+        for call in self.label:
+            if self.label[call] == "PDG_CALL":
+                for function in self.targets(call, "CG"):
+                    for parameter in self.targets(function, "REF", "param"):
+                        calls[self.context(parameter)].update(self.targets(call, "PDG", "RET"))
+        origin, todo = {}, []
+
+        def add(node, function):
+            if node not in origin or origin[node] not in (None, function):
+                origin[node] = function if node not in origin else None
+                todo.append(node)
+
+        for source in self.sources:
+            is_parameter = any(self.label[a] == "FunctionExpression" for f in self.origins(source, "REF", "param")
+                               for a in self.targets(f, "AST"))
+            add(source, self.context(source) if is_parameter else None)
         while todo:
-            for label, rel_type, name, end in self.out[todo.pop()]:
-                if label == "PDG" and end not in seen and self.passes(rel_type, name, end):
-                    seen.add(end)
-                    todo.append(end)
-        return seen
+            node = todo.pop()
+            for label, rel_type, name, end in self.out[node]:
+                if label == "PDG" and self.passes(rel_type, name, end):
+                    add(end, origin[node])
+            if self.label[node] == "PDG_RETURN" and origin[node] != self.context(node):
+                for result in calls[self.context(node)]:
+                    add(result, None)
+        return set(origin)
 
     def mark_valid_arguments(self):
         """
         process_cg: an argument counts when the parameter of its name reaches a PDG_RETURN, or, which the Cypher query
         misses, a property of the object that is returned: return { path: parameter }.
         """
-        parameters = {}  # call: the parameters of the functions that it calls, by name
+        parameters = {}  # call: the parameters of the functions that it calls
         for call in self.label:
             if self.label[call] == "PDG_CALL":
-                parameters[call] = {self.name[p]: p for f in self.targets(call, "CG") if self.label[f] == "VariableDeclarator"
+                parameters[call] = {p for f in self.targets(call, "CG") if self.label[f] == "VariableDeclarator"
                                     for p in self.targets(f, "REF") if self.label[p] == "PDG_OBJECT"}
         changed = True
         while changed:  # a call in a function can make the parameters of that function reach its result
@@ -71,7 +103,7 @@ class Graph:
                     if other not in seen:
                         seen.add(other)
                         todo.append(other)
-            valid = {(call, name) for call, names in parameters.items() for name, p in names.items() if p in seen}
+            valid = {(call, variable(self.name[p])) for call, ps in parameters.items() for p in ps if p in seen}
             changed = not valid <= self.valid
             self.valid |= valid
 
