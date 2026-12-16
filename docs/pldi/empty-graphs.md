@@ -27,4 +27,4 @@ In a random sample of 300 of the 1587 files, esprima rejects about 95%. The most
 (`?.`), object rest and spread, class fields and private names, `??`, `catch` without a binding, `import()`, and JSX.
 The rest fails in a later step of the parser, mostly with "Maximum call stack size exceeded".
 
-`--plus` (README.md) parses these files with `@babel/parser`.
+`--plus` (README.md) parses these files with `@babel/parser`; `--new` rejects them as well.

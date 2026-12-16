@@ -200,7 +200,7 @@ named as in jelly-taint), to be added to the `sources` of a config: Node.js and 
 those of third-party packages (`ghaction`: @actions/core and @actions/github), for a config that asks for them.
 
 `docs/graphjs-plus.md` describes how the configuration of the benchmark's Graph.js+ was made and what each change does.
-`tests/plus/run.py` runs `--plus` on 290 small programs and compares what it reports.
+`tests/plus/run.py` runs `--plus` on 313 small programs and compares what it reports.
 
 ### The PLDI 2024 artifact's Graph.js (`--pldi`)
 
