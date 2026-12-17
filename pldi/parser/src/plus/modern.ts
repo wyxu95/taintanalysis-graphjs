@@ -20,6 +20,7 @@ const babelLower = require("./babel-lower");
  *   const { a: b, c = 1, d: { e } } = o   const b = o.a, c = o.c || 1, _o = o.d, e = _o.e; the same for patterns in
  *                                         parameters, loops, catch and assignments. Array patterns stay, with a name
  *                                         for each element that is a pattern.
+ *   f.call(o, a), f.apply(o, [a]), f.bind(this)   f(a), f(a), f
  *   (...a) => {}, [...a, b], f(...a)      (a) => {}, [a, b], f(a)
  *   String.raw`a${b}`                     String.raw(`a${b}`)
  *   globalThis.process                    process
@@ -226,6 +227,10 @@ const spread = (nodes: Node[]): Node[] => nodes.map((n: Node) => n?.type === "Sp
 const propertyName = (node: Node): string | undefined =>
     node.type === "MemberExpression" && !node.computed ? node.property.name : undefined;
 
+// Array.prototype.slice, [].slice
+const isBorrowed = (method: Node): boolean => method.type === "MemberExpression" &&
+    (propertyName(method.object) === "prototype" || method.object.type === "ArrayExpression");
+
 // The option of a call's object argument whose data the result carries
 const CARRIED: Record<string, string> = { createInterface: "input", parseArgs: "args" };
 
@@ -233,6 +238,15 @@ function nativeCall(node: Node): Node {
     const callee = node.callee;
     const name = propertyName(callee);
     const args = node.arguments;
+    // a method bind of another object gets a value, f.bind(o) an object for `this`
+    const isThis = (o: Node): boolean => o.type === "ThisExpression" || o.type === "Literal" && o.value === null || o.name === "undefined" ||
+        o.type === "Identifier" && callee.object.type === "MemberExpression" && callee.object.object.name === o.name;
+    if (name === "bind" && args.length === 1 && (FUNCTIONS.has(callee.object.type) || isThis(args[0]))) return callee.object;
+    if ((name === "call" || name === "apply") && args.length > 1 && !isBorrowed(callee.object)) {
+        node.callee = callee.object;
+        node.arguments = name === "call" ? args.slice(1) : args[1].type === "ArrayExpression" ? args[1].elements.filter((e: Node) => e) : [values(args[1])];
+        return node;
+    }
     const option = CARRIED[name ?? callee.name];
     const value = option && args[0]?.type === "ObjectExpression" &&
         args[0].properties.find((p: Node) => p.type === "Property" && p.key.name === option)?.value;
