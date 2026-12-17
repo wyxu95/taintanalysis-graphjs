@@ -10,7 +10,7 @@ const babelLower = require("./babel-lower");
  * Parsing follows FAST+ (Anemone95/fast, 718ee51): esprima 4 first, as a module and then as a script (sloppy mode), then
  * @babel/parser. modernize.js and babel-lower.js are FAST+'s: they turn the nodes of newer syntax, TypeScript, Flow and
  * JSX into nodes of ES2017. The rewriting below then applies to every file:
- *   for await                             for
+ *   await e, for await                    e, for
  *   async function*                       function*
  *   import("m")                           require("m")
  *   import d, { a as b } from "m"         const d = require("m"); const b = require("m").a
@@ -119,6 +119,8 @@ function rewrite(node: Node): any {
         return node;
     }
     switch (node.type) {
+        case "AwaitExpression":
+            return node.argument;
         case "ForInStatement":
         case "ForOfStatement":
             node.await = false;
