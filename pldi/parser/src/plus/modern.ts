@@ -23,6 +23,8 @@ const babelLower = require("./babel-lower");
  *   (...a) => {}, [...a, b], f(...a)      (a) => {}, [a, b], f(a)
  *   String.raw`a${b}`                     String.raw(`a${b}`)
  *   globalThis.process                    process
+ *   createInterface({ input: e }),        createInterface({ input: e }, e), parseArgs({ args: e }, e): the data that the
+ *   parseArgs({ args: e })                result carries
  */
 
 type Node = any;
@@ -224,6 +226,20 @@ const spread = (nodes: Node[]): Node[] => nodes.map((n: Node) => n?.type === "Sp
 const propertyName = (node: Node): string | undefined =>
     node.type === "MemberExpression" && !node.computed ? node.property.name : undefined;
 
+// The option of a call's object argument whose data the result carries
+const CARRIED: Record<string, string> = { createInterface: "input", parseArgs: "args" };
+
+function nativeCall(node: Node): Node {
+    const callee = node.callee;
+    const name = propertyName(callee);
+    const args = node.arguments;
+    const option = CARRIED[name ?? callee.name];
+    const value = option && args[0]?.type === "ObjectExpression" &&
+        args[0].properties.find((p: Node) => p.type === "Property" && p.key.name === option)?.value;
+    if (value) args.push({ ...value });
+    return node;
+}
+
 /* All nodes, the children first */
 
 function isDefault(node: Node): boolean {
@@ -281,7 +297,7 @@ function rewrite(node: Node): any {
                 node.callee = identifier("import", callee);
             }
             node.arguments = spread(node.arguments);
-            return node;
+            return nativeCall(node);
         }
         case "NewExpression":
             node.arguments = spread(node.arguments);
