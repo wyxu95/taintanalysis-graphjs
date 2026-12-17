@@ -16,12 +16,17 @@ const babelLower = require("./babel-lower");
  *   import d, { a as b } from "m"         const d = require("m"); const b = require("m").a
  *   export function f() {}                function f() {} exports.f = f
  *   export default e                      module.exports = e
+ *   const { a: b, c = 1, d: { e } } = o   const b = o.a, c = o.c || 1, _o = o.d, e = _o.e; the same for patterns in
+ *                                         parameters, loops, catch and assignments. Array patterns stay, with a name
+ *                                         for each element that is a pattern.
  */
 
 type Node = any;
 
 const SKIP = new Set(["loc", "range", "start", "end", "leadingComments", "trailingComments", "innerComments", "comments", "tokens", "errors", "extra"]);
 const FUNCTIONS = new Set(["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression"]);
+
+let names = 0;
 
 // A new node at the place of another one
 function at(place: Node, node: Node): Node {
@@ -30,6 +35,7 @@ function at(place: Node, node: Node): Node {
 }
 
 const identifier = (name: string, place: Node): Node => at(place, { type: "Identifier", name });
+const temporary = (place: Node): Node => identifier(`_object${++names}`, place);
 const member = (object: Node, name: string, place: Node): Node =>
     at(place, { type: "MemberExpression", computed: false, object, property: identifier(name, place) });
 const requireCall = (source: Node, place: Node): Node =>
@@ -42,6 +48,115 @@ const assignment = (left: Node, right: Node, place: Node): Node =>
 
 // The name of an import or export specifier, which can be a string
 const specifierName = (node: Node): string => node.type === "Literal" ? String(node.value) : node.name;
+
+/* Patterns */
+
+// { a, b }: the analysis reads it itself
+function isPlain(pattern: Node): boolean {
+    return pattern.type === "ObjectPattern" && pattern.properties.every((p: Node) =>
+        p.type === "Property" && !p.computed && p.value.type === "Identifier" && p.key.name === p.value.name);
+}
+
+// Whether the analysis reads a pattern itself: { a, b }, or [a, b]
+function isRead(pattern: Node): boolean {
+    return pattern.type === "ArrayPattern" ? pattern.elements.every((e: Node) => !e || e.type !== "ObjectPattern" && !(e.type === "AssignmentPattern" && e.left.type !== "Identifier") && e.type !== "ArrayPattern")
+        : pattern.type !== "ObjectPattern" || isPlain(pattern);
+}
+
+// The declarations of the names of a pattern, with the values from `init`
+function flatten(pattern: Node, init: Node, place: Node, result: Node[]): void {
+    let target = pattern;
+    let value = init;
+    if (target.type === "AssignmentPattern") {
+        value = at(place, { type: "LogicalExpression", operator: "||", left: value, right: target.right });
+        target = target.left;
+    }
+    if (target.type === "ArrayPattern" && !isRead(target)) {
+        const inner: Array<[Node, Node]> = [];
+        target.elements = target.elements.map((e: Node) => {
+            if (!e || isRead({ type: "ArrayPattern", elements: [e] })) return e;
+            const name = temporary(e);
+            inner.push([e, identifier(name.name, e)]);
+            return name;
+        });
+        result.push(declarator(target, value, place));
+        inner.forEach(([e, name]) => { flatten(e, name, e, result); });
+        return;
+    }
+    if (target.type !== "ObjectPattern") {
+        result.push(declarator(target, value, place));
+        return;
+    }
+    let object = value;
+    if (object.type !== "Identifier") {
+        object = temporary(place);
+        result.push(declarator(object, value, place));
+    }
+    target.properties.forEach((p: Node) => {
+        if (p.type === "RestElement") result.push(declarator(p.argument, identifier(object.name, p), p));
+        else flatten(p.value, at(p, { type: "MemberExpression", computed: p.computed || p.key.type === "Literal", object: identifier(object.name, p), property: p.key }), p, result);
+    });
+}
+
+function flattenDeclarations(node: Node): void {
+    node.declarations = node.declarations.flatMap((d: Node) => {
+        // { env } = process: the analysis knows process.env, and not the variable that it makes for process
+        if (!d.init || isRead(d.id) && !(d.id.type === "ObjectPattern" && d.init.type === "Identifier")) return [d];
+        const result: Node[] = [];
+        flatten(d.id, d.init, d, result);
+        return result;
+    });
+}
+
+const isPatternAssignment = (node: Node): boolean =>
+    node.type === "AssignmentExpression" && node.operator === "=" && (node.left.type === "ObjectPattern" || !isRead(node.left));
+
+// ({ a, b: c.d } = o) as assignments
+function flattenAssignment(node: Node): Node[] {
+    const result: Node[] = [];
+    flatten(node.left, node.right, node, result);
+    return result.map(d => at(d, { type: "AssignmentExpression", operator: "=", left: d.id, right: d.init }));
+}
+
+// The parameters that are patterns with more than names become variables of the body
+function flattenParameters(node: Node): void {
+    const first: Node[] = [];
+    node.params = node.params.map((p: Node) => {
+        const pattern = p.type === "AssignmentPattern" ? p.left : p;
+        if (isRead(pattern) && (pattern === p || pattern.type !== "ObjectPattern")) return p;
+        const name = temporary(p);
+        const declarations: Node[] = [];
+        flatten(pattern, identifier(name.name, p), p, declarations);
+        if (declarations.length) first.push(declaration("let", declarations, p));
+        return pattern === p ? name : at(p, { type: "AssignmentPattern", left: name, right: p.right });
+    });
+    if (!first.length) return;
+    if (node.body.type !== "BlockStatement") {
+        node.body = at(node.body, { type: "BlockStatement", body: [at(node.body, { type: "ReturnStatement", argument: node.body })] });
+        node.expression = false;
+    }
+    node.body.body.unshift(...first);
+}
+
+function flattenLoop(node: Node): void {
+    const pattern = node.left.type === "VariableDeclaration" ? node.left.declarations[0].id : node.left;
+    if (pattern.type !== "ObjectPattern" && pattern.type !== "ArrayPattern") return;
+    const name = temporary(pattern);
+    const declarations: Node[] = [];
+    flatten(pattern, identifier(name.name, pattern), pattern, declarations);
+    const body = node.body.type === "BlockStatement" ? node.body.body : [node.body];
+    node.left = declaration("let", [declarator(name, null, pattern)], pattern);
+    node.body = at(node.body, { type: "BlockStatement", body: [...(declarations.length ? [declaration("let", declarations, pattern)] : []), ...body] });
+}
+
+function flattenCatch(node: Node): void {
+    if (!node.param || node.param.type === "Identifier") return;
+    const name = temporary(node.param);
+    const declarations: Node[] = [];
+    flatten(node.param, identifier(name.name, node.param), node.param, declarations);
+    if (declarations.length) node.body.body.unshift(declaration("let", declarations, node.param));
+    node.param = name;
+}
 
 /* ES modules */
 
@@ -106,6 +221,9 @@ function rewrite(node: Node): any {
         });
     }
     if (!node || typeof node.type !== "string") return node;
+    if (node.type === "ExpressionStatement" && isPatternAssignment(node.expression)) {
+        return rewrite(flattenAssignment(node.expression).map(a => statement(a, a)));
+    }
     Object.keys(node).forEach(k => {
         if (SKIP.has(k)) return;
         const result = rewrite(node[k]);
@@ -116,6 +234,7 @@ function rewrite(node: Node): any {
 
     if (FUNCTIONS.has(node.type)) {
         if (node.generator) node.async = false;
+        flattenParameters(node);
         return node;
     }
     switch (node.type) {
@@ -124,6 +243,15 @@ function rewrite(node: Node): any {
         case "ForInStatement":
         case "ForOfStatement":
             node.await = false;
+            flattenLoop(node);
+            return node;
+        case "VariableDeclaration":
+            flattenDeclarations(node);
+            return node;
+        case "AssignmentExpression":
+            return isPatternAssignment(node) ? at(node, { type: "SequenceExpression", expressions: flattenAssignment(node) }) : node;
+        case "CatchClause":
+            flattenCatch(node);
             return node;
         case "CallExpression": {
             const callee = node.callee;
