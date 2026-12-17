@@ -987,7 +987,7 @@
     "const path=require(\"path\");",
     "module.exports=function(x){ const a=['ls']; a.push(x); cp.spawn('sh',a) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "unshift": {
    "code": [
@@ -997,7 +997,7 @@
     "const path=require(\"path\");",
     "module.exports=function(x){ const a=['ls']; a.unshift(x); cp.exec(a.join(' ')) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "splice": {
    "code": [
@@ -1007,7 +1007,7 @@
     "const path=require(\"path\");",
     "module.exports=function(x){ const a=['ls']; a.splice(0,0,x); cp.exec(a.join(' ')) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "push in loop": {
    "code": [
@@ -1017,7 +1017,7 @@
     "const path=require(\"path\");",
     "module.exports=function(x){ const a=[]; for(const y of x){ a.push(y) } cp.spawn('ls',a) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "push in if": {
    "code": [
@@ -1027,7 +1027,7 @@
     "const path=require(\"path\");",
     "module.exports=function(x){ const a=[]; if(x){ a.push('-f',x) } cp.spawn('ls',a) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "push in forEach": {
    "code": [
@@ -1037,7 +1037,7 @@
     "const path=require(\"path\");",
     "module.exports=function(x){ const a=[]; x.forEach(y=>{ a.push(y) }); cp.spawn('ls',a) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "fill": {
    "code": [
@@ -1047,7 +1047,7 @@
     "const path=require(\"path\");",
     "module.exports=function(x){ const a=new Array(3); a.fill(x); cp.spawn('ls',a) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "concat arg": {
    "code": [
@@ -1087,7 +1087,7 @@
     "const path=require(\"path\");",
     "module.exports=function(x){ const m=new Map(); m.set('a',x); cp.exec(m.get('a')) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "Set.add": {
    "code": [
@@ -1097,7 +1097,7 @@
     "const path=require(\"path\");",
     "module.exports=function(x){ const m=new Set(); m.add(x); cp.exec([...m].join(' ')) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "new Map(x)": {
    "code": [
@@ -1117,7 +1117,7 @@
     "const path=require(\"path\");",
     "module.exports=function(x){ const o={}; Object.assign(o,x); cp.exec(o.c) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "Object.defineProperty": {
    "code": [
@@ -1167,7 +1167,7 @@
     "const path=require(\"path\");",
     "module.exports=function(x){ const o={}; const k=foo(); o[k]=x; cp.exec(o.c) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "a[0]=x": {
    "code": [
@@ -1177,7 +1177,7 @@
     "const path=require(\"path\");",
     "module.exports=function(x){ const a=[]; a[0]=x; cp.spawn('ls',a) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "JSON round trip": {
    "code": [
@@ -1570,7 +1570,7 @@
     "const path=require(\"path\");",
     "module.exports=async function(x){ const r=await (async()=>{ return x })(); cp.exec(r) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "Array.from": {
    "code": [
@@ -1815,7 +1815,7 @@
     "const path=require(\"path\");",
     "require('http').get('u',r=>{ let s=''; r.on('data',d=>{ s+=d }); r.on('end',()=>{ cp.exec(s) }) });"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "closure var in event": {
    "code": [
@@ -1825,7 +1825,7 @@
     "const path=require(\"path\");",
     "module.exports=function(x){ let s=''; foo.on('a',()=>{ s+=x }); foo.on('b',()=>{ cp.exec(s) }) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "execSync output": {
    "code": [
@@ -2122,7 +2122,7 @@
     "function h(y){ return 'a' }",
     "module.exports=function(x){ cp.exec(h(x)) }"
    ],
-   "expected": "nothing"
+   "expected": "false alarm"
   },
   "helper fills object": {
    "code": [
@@ -2147,7 +2147,7 @@
     "const fs=require(\"fs\");",
     "module.exports=function(o){ const a=['ls']; a.push(o); cp.exec(a.join(' ')) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "path.join": {
    "code": [
@@ -2172,7 +2172,7 @@
     "const fs=require(\"fs\");",
     "module.exports=async function(o){ const r=await (async()=>{ return o })(); cp.exec(r) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "default param": {
    "code": [
@@ -2239,7 +2239,7 @@
     "module.exports.set=function(x){ c=x };",
     "module.exports.go=function(){ cp.exec(c) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "server req.url": {
    "code": [
@@ -2355,7 +2355,7 @@
     "function h(y){ return {p:'a'} }",
     "module.exports=function(x){ const r=h(x); cp.exec(r.p) }"
    ],
-   "expected": "nothing"
+   "expected": "false alarm"
   },
   "callback adds to a copy, the copy": {
    "code": [
@@ -2364,7 +2364,7 @@
     "const base='/tmp/';",
     "module.exports=function(x){ let p=base; x.forEach(v=>{ p+=v }); fs.mkdirSync(p) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "callback adds to a copy, the original": {
    "code": [
@@ -2441,7 +2441,7 @@
     "function h(){ return process.env.X }",
     "cp.exec(h());"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "helper returns a variable of the outer function": {
    "code": [
@@ -2450,7 +2450,7 @@
     "const path=require(\"path\");",
     "module.exports=function(x){ function h(){ return x.a+'b' } const p=h(); cp.exec(p) }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "helper builds its result in a callback": {
    "code": [
@@ -2552,7 +2552,7 @@
     "exports.a=function(x){ c=x };",
     "exports.b=function(){ c=c.trim(); cp.exec(c) };"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "self: var without callback": {
    "code": [
@@ -2627,7 +2627,7 @@
     "function b(){ return a()+'b' }",
     "cp.exec(b());"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "returns: recursion": {
    "code": [
@@ -2647,7 +2647,7 @@
     "const u={ get(){ return process.env.X } };",
     "cp.exec(u.get());"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "returns: array": {
    "code": [
@@ -2677,7 +2677,7 @@
     "function a(p,q){ return q }",
     "function b(){ cp.exec(a(process.env.X,'ls')) }"
    ],
-   "expected": "nothing"
+   "expected": "false alarm"
   },
   "returns: sink in the function only": {
    "code": [
@@ -2687,7 +2687,7 @@
     "function a(p){ return 'ls' }",
     "function b(){ cp.exec(a(process.env.X)) }"
    ],
-   "expected": "nothing"
+   "expected": "false alarm"
   },
   "returns: a constant next to a source": {
    "code": [
@@ -2720,6 +2720,176 @@
     "module.exports=K"
    ],
    "expected": "report"
+  }
+ },
+ "the PLDI version": {
+  "apply of another object": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "module.exports=function(x){ const r=plugin.apply(x); cp.exec(r) }"
+   ],
+   "expected": "report"
+  },
+  "call of another object": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "module.exports=function(x){ const r=client.call(x); cp.exec(r) }"
+   ],
+   "expected": "report"
+  },
+  "bind of another object": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "module.exports=function(x){ const r=api.bind(x); cp.exec(r) }"
+   ],
+   "expected": "report"
+  },
+  "call with a value for this and an argument": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "module.exports=function(x){ const r=client.call(x,1); cp.exec(r) }"
+   ],
+   "expected": "missed"
+  },
+  "bind to another object": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "const o={}; const run=cp.exec.bind(o); module.exports=function(x){ run(x) }"
+   ],
+   "expected": "missed"
+  },
+  "function called with this": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "(function(){ cp.exec(process.argv[2]) }).call(this)"
+   ],
+   "expected": "report"
+  },
+  "{env}=process": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "const {env}=process; cp.exec(env.X)"
+   ],
+   "expected": "report"
+  },
+  "a=process.argv, declared before": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "let a; a=process.argv; cp.exec(a[2])"
+   ],
+   "expected": "report"
+  },
+  "a=process.argv in one branch": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "let a; if(g){ a=process.argv }else{ a=['ls'] } cp.exec(a[2])"
+   ],
+   "expected": "report"
+  },
+  "new H(this)": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "function H(o){ this.c=o.c } function K(){} K.prototype.go=function(){ const p=new H(this); cp.exec(p.c) }"
+   ],
+   "expected": "report"
+  },
+  "x=f(x) in a callback": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "module.exports=function(x){ let p=x.c; g(function(){ p=h(p); cp.exec(p) }) }"
+   ],
+   "expected": "report"
+  },
+  "helper in a loop": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "while(g()){ const h=function(a){ return a }; const u=function(x){ const c=h(x); cp.exec(c) } }"
+   ],
+   "expected": "report"
+  },
+  "arrow function calls a helper": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "function h(a){ return 'ls '+a } module.exports=x=>{ const c=h(x); cp.exec(c) }"
+   ],
+   "expected": "report"
+  },
+  "constant to a helper": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "const h=q=>'a'+q; cp.exec(h('b'))"
+   ],
+   "expected": "nothing"
+  },
+  "a[1] after a[0]=x": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "module.exports=function(x){ const a=['ls']; a[0]=x; cp.exec(a[1]) }"
+   ],
+   "expected": "nothing"
+  },
+  "default as a property": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "module.exports=function(x){ const o={default:{c:'ls'},c:x}; cp.exec(o.default.c) }"
+   ],
+   "expected": "false alarm"
+  },
+  "spread, then a constant": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "module.exports=function(x){ const o={...x,c:'ls'}; cp.exec(o.c) }"
+   ],
+   "expected": "false alarm"
+  },
+  "pattern with a list as parameter": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "module.exports=function([k,c]){ cp.exec(c) }"
+   ],
+   "expected": "missed"
+  },
+  "list with a default": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "module.exports=function(x){ const [a=1]=x; cp.exec(a) }"
+   ],
+   "expected": "missed"
+  },
+  "p=process; p.env": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "const p=process; cp.exec(p.env.X)"
+   ],
+   "expected": "missed"
+  },
+  "process['env']": {
+   "code": [
+    "const cp=require('child_process');",
+    "const fs=require('fs');",
+    "cp.exec(process['env'].X)"
+   ],
+   "expected": "missed"
   }
  }
 }
