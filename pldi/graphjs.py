@@ -70,7 +70,9 @@ def build_graphjs_cmd(file_path, graph_output, silent=True, plus_config=None):
     # os.system(f"tsc --project {parser_main_path}")  # Make sure graphjs is in the latest compiled version
     abs_input_file = os.path.abspath(file_path)  # Get absolute input file
     if plus_config:
-        return ["node", f"{mdg_generator_path} -f {abs_input_file} -o {graph_output} --csv --silent --plus -c {plus_config}"]
+        # a stack of 7 of the 8 MB that the system gives (1 MB without it), and a heap that ends only this file's run when
+        # a case may take 10 GB
+        return ["node", f"--stack-size=7000 --max-old-space-size=8000 {mdg_generator_path} -f {abs_input_file} -o {graph_output} --csv --silent --plus -c {plus_config}"]
     if silent:
         return ["node", f"{mdg_generator_path} -f {abs_input_file} -o {graph_output} --csv --silent"]
     else:
