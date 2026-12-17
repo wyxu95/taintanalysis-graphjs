@@ -164,44 +164,7 @@ The authors use this version in Explode.js: Marques et al., *Automated Exploit G
 [doi:10.1145/3729304](https://doi.org/10.1145/3729304). The repository of Explode.js has it as its submodule
 `vendor/graphjs` (c046281, the same code as 41badf5).
 
-### Graph.js+ (`--plus`, `--config`)
-
-```bash
-./graphjs --plus --config <config.json> -f <file_to_analyze> [-o <output>] [-s]
-```
-
-`--plus` runs this version on one file, and analyzes code that its parser rejects or doesn't follow. A package is analyzed
-by a run on each of its files: the parameters of all functions are sources, so a sink in a required file is found in the run
-on that file. Without `--plus` the parser writes the same graph as before.
-- **Syntax:** esprima 4 parses a file first, as a module and then as a script. `@babel/parser` (the dependency
-  `babel-parser-plus`) parses what it rejects: ES2018 and later, JSX, Flow, and TypeScript by the extension of the file. The
-  syntax tree is rewritten into ES2017, with the positions of the file (`parser/src/plus/`; `modernize.js` and
-  `babel-lower.js` are FAST+'s, 718ee51).
-- **Code forms:** `await e`, `import` and `export`, `import("m")`, patterns, rest and spread, and the calls of modules in
-  compiled code (`(0, m.f)(e)`, `m.default.f(e)`) are rewritten into forms that the analysis follows (`modern.ts`).
-- **Native functions:** `push`, `unshift`, `splice`, `fill`, `set`, `add`, `append`, `Object.assign` and the write of an
-  element put their values into the object; `call`, `apply` and `bind` run their function; `readline.createInterface` and
-  `util.parseArgs` pass on their input.
-- **Variables:** a variable that another function assigns (`body += chunk` in a callback) has the value assigned there.
-- **Queries:** `detection/in_memory.py` runs the injection and prototype pollution queries on the graph's CSV files, without
-  Neo4j. They ask whether a path exists, where the Cypher queries list every path.
-- **Graph files:** names with quotes and literals over several lines are written so that `neo4j-admin` reads them.
-- **Time:** the analysis copies and merges its state faster, with the same graph.
-
-`--config` takes a file in the format of `config.json`, which is the default. Two more types of sources:
-
-| source | meaning |
-|---|---|
-| `{"source": "argv", "type": "global", "object": "process"}` | the property of the global variable or module |
-| `{"source": "readFileSync", "type": "call", "packages": [{"package": "fs"}]}` | what a call of the function returns |
-
-`plus/sources.json` holds the sources of each category (`commandargs`, `environment`, `file`, `stdin`, `remote`, `vsplugin`,
-named as in jelly-taint), to be added to the `sources` of a config: Node.js and the API of VS Code. `plus/packages.json` holds
-those of third-party packages (`ghaction`: @actions/core and @actions/github), for a config that asks for them.
-
 `docs/graphjs-new.md` counts how `--new` ends on the benchmark, with the places of its errors.
-`docs/graphjs-plus.md` describes how the configuration of the benchmark's Graph.js+ was made and what each change does.
-`tests/plus/run.py` runs `--plus` on 313 small programs and compares what it reports.
 
 ### The PLDI 2024 artifact's Graph.js (`--pldi`)
 
@@ -219,6 +182,42 @@ as its Docker image has it, with three changes that keep its detections:
 ```
 
 It takes one `.js` file, the options `-f`, `-o` and `-s`, and a local Neo4j, as in the artifact.
+
+### Graph.js+ (`--plus`, `--config`)
+
+```bash
+./graphjs --plus --config <config.json> -f <file_to_analyze> [-o <output>] [-s]
+```
+
+`--plus` runs the Graph.js of the PLDI 2024 artifact (`pldi/`) on one file, and analyzes code that its parser rejects or that
+its analysis doesn't follow. A package is analyzed by a run on each of its files, as with `--pldi`. The way the PLDI version
+tracks data is unchanged, and without `--plus` its graphs are the same.
+- **Syntax:** esprima 4 parses a file first, as a module and then as a script. `@babel/parser` (the dependency
+  `babel-parser-plus`) parses what it rejects: ES2018 and later, JSX, Flow, and TypeScript by the extension of the file. The
+  syntax tree is rewritten into ES2017, with the positions of the file (`pldi/parser/src/plus/`; `modernize.js` and
+  `babel-lower.js` are FAST+'s, 718ee51).
+- **Code forms:** `await e`, `import` and `export`, `import("m")`, patterns, rest and spread, and the calls of modules in
+  compiled code (`(0, m.f)(e)`, `m.default.f(e)`) are rewritten into forms that the analysis follows (`modern.ts`).
+- **Native functions:** `f.call(o, a)`, `f.apply(o, [a])` and `f.bind(this)` are read as `f(a)` and `f`;
+  `readline.createInterface` and `util.parseArgs` pass on their input.
+- **Queries:** `pldi/detection/in_memory.py` runs the injection and prototype pollution queries on the graph's CSV files,
+  without Neo4j. They ask whether a path exists, where the Cypher queries list every path.
+- **Graph files:** names with quotes and literals over several lines are written so that they are read as they are.
+- **Time:** the analysis copies and merges its state faster, with the same graph.
+
+`--config` takes a file in the format of `config.json`, which is the default. Two more types of sources:
+
+| source | meaning |
+|---|---|
+| `{"source": "argv", "type": "global", "object": "process"}` | the property of the global variable or module |
+| `{"source": "readFileSync", "type": "call", "packages": [{"package": "fs"}]}` | what a call of the function returns |
+
+`plus/sources.json` holds the sources of each category (`commandargs`, `environment`, `file`, `stdin`, `remote`, `vsplugin`,
+named as in jelly-taint), to be added to the `sources` of a config: Node.js and the API of VS Code. `plus/packages.json` holds
+those of third-party packages (`ghaction`: @actions/core and @actions/github). The benchmark's configuration takes both.
+
+`docs/graphjs-plus.md` describes how the configuration of the benchmark's Graph.js+ was made and what each change does.
+`tests/plus/run.py` runs `--plus` on 334 small programs and compares what it reports.
 
 ---
 

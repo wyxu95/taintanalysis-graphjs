@@ -33,4 +33,4 @@ rejected one of the files before the error; the parser prints that and goes on.
 
 Method: `count_new_ends.py <run>`. The place is the one of the uncaught error, the last one in the log.
 
-`--plus` analyzes each file on its own and doesn't run the code that links files.
+`--plus` is built on the PLDI version, which analyzes each file on its own and has no code that links files.
