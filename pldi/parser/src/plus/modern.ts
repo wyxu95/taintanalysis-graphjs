@@ -12,6 +12,7 @@ const babelLower = require("./babel-lower");
  * JSX into nodes of ES2017. The rewriting below then applies to every file:
  *   await e, for await                    e, for
  *   async function*                       function*
+ *   (0, m.f)(e), m.default.f              m.f(e), m.f: calls of modules in compiled code
  *   import("m")                           require("m")
  *   import d, { a as b } from "m"         const d = require("m"); const b = require("m").a
  *   export function f() {}                function f() {} exports.f = f
@@ -221,6 +222,10 @@ const values = (node: Node): Node => node?.name !== "arguments" ? node
 const spread = (nodes: Node[]): Node[] => nodes.map((n: Node) => n?.type === "SpreadElement" ? values(n.argument) : n);
 /* All nodes, the children first */
 
+function isDefault(node: Node): boolean {
+    return node.type === "MemberExpression" && (node.computed ? node.property.value : node.property.name) === "default";
+}
+
 function rewrite(node: Node): any {
     if (Array.isArray(node)) {
         return node.flatMap(n => {
@@ -264,7 +269,9 @@ function rewrite(node: Node): any {
             return node;
         case "CallExpression": {
             const callee = node.callee;
-            if ((callee.type === "Import" || callee.name === "import") && node.arguments[0]?.type === "Literal") {
+            if (callee.type === "SequenceExpression" && callee.expressions.length === 2 && callee.expressions[0].type === "Literal") {
+                node.callee = callee.expressions[1];
+            } else if ((callee.type === "Import" || callee.name === "import") && node.arguments[0]?.type === "Literal") {
                 node.callee = identifier("require", callee);
             } else if (callee.type === "Import") {
                 node.callee = identifier("import", callee);
@@ -280,6 +287,9 @@ function rewrite(node: Node): any {
             return node;
         case "TaggedTemplateExpression":
             return at(node, { type: "CallExpression", callee: node.tag, arguments: [node.quasi] });
+        case "MemberExpression":
+            if (isDefault(node.object)) node.object = node.object.object;
+            return node;
         case "Literal":
             if (typeof node.value === "bigint") node.value = Number(node.value);
             return node;
