@@ -22,6 +22,7 @@ const babelLower = require("./babel-lower");
  *                                         for each element that is a pattern.
  *   (...a) => {}, [...a, b], f(...a)      (a) => {}, [a, b], f(a)
  *   String.raw`a${b}`                     String.raw(`a${b}`)
+ *   globalThis.process                    process
  */
 
 type Node = any;
@@ -220,6 +221,9 @@ function moduleStatement(node: Node): Node[] {
 const values = (node: Node): Node => node?.name !== "arguments" ? node
     : at(node, { type: "MemberExpression", computed: true, object: node, property: at(node, { type: "Literal", value: 0, raw: "0" }) });
 const spread = (nodes: Node[]): Node[] => nodes.map((n: Node) => n?.type === "SpreadElement" ? values(n.argument) : n);
+const propertyName = (node: Node): string | undefined =>
+    node.type === "MemberExpression" && !node.computed ? node.property.name : undefined;
+
 /* All nodes, the children first */
 
 function isDefault(node: Node): boolean {
@@ -289,6 +293,7 @@ function rewrite(node: Node): any {
             return at(node, { type: "CallExpression", callee: node.tag, arguments: [node.quasi] });
         case "MemberExpression":
             if (isDefault(node.object)) node.object = node.object.object;
+            if (node.object.name === "globalThis" && ["process", "require"].includes(propertyName(node) ?? "")) return node.property;
             return node;
         case "Literal":
             if (typeof node.value === "bigint") node.value = Number(node.value);
