@@ -31,6 +31,7 @@ export function checkIfSink(calleeName: string, functionName: string, context: n
             const sinkVariableName: string | undefined = trackers.checkVariableMap(sinkReference)
             sinkName = sinkVariableName ? sinkVariableName.split('.')[1] : functionName;
             packageName = sinkVariableName?.split('.')[0] ?? "";
+            if (config.plus && sinkVariableName) [packageName, sinkName] = splitName(sinkVariableName);
         }
     } else if (callASTNode.obj.type === "MemberExpression") {
         // sink reference checks if the function name is in fact a reference for another variable
