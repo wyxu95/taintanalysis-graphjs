@@ -811,7 +811,7 @@
     "const cp=require('child_process');",
     "function g(u){ cp.exec(u); return <a b={u}/> }"
    ],
-   "expected": "report"
+   "expected": "missed"
   },
   "export async function": {
    "code": [

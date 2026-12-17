@@ -8,8 +8,8 @@ const babelLower = require("./babel-lower");
  * The nodes keep the locations of the file.
  *
  * Parsing follows FAST+ (Anemone95/fast, 718ee51): esprima 4 first, as a module and then as a script (sloppy mode), then
- * @babel/parser. modernize.js and babel-lower.js are FAST+'s: they turn the nodes of newer syntax, TypeScript, Flow and
- * JSX into nodes of ES2017. The rewriting below then applies to every file:
+ * @babel/parser. modernize.js and babel-lower.js are FAST+'s: they turn the nodes of newer syntax, TypeScript and Flow into
+ * nodes of ES2017. A file with JSX is rejected, as without --plus. The rewriting below then applies to every file:
  *   await e, for await                    e, for
  *   async function*                       function*
  *   (0, m.f)(e), m.default.f              m.f(e), m.f: calls of modules in compiled code
@@ -338,7 +338,6 @@ function rewrite(node: Node): any {
 
 function parse(content: string, fileName: string): Node {
     const isTypeScript = /\.[cm]?tsx?$/.test(fileName);
-    const syntax = isTypeScript ? ["typescript", ...(fileName.endsWith("x") ? ["jsx"] : [])] : ["flow", "jsx"];
     const options = { loc: true, tolerant: true };
     try {
         return esprima.parseModule(content, options);
@@ -354,7 +353,7 @@ function parse(content: string, fileName: string): Node {
                 allowReturnOutsideFunction: true,
                 allowAwaitOutsideFunction: true,
                 allowImportExportEverywhere: true,
-                plugins: [["estree", { classFeatures: true }], ...syntax, "decorators-legacy"]
+                plugins: [["estree", { classFeatures: true }], isTypeScript ? "typescript" : "flow", "decorators-legacy"]
             } as any).program));
         } catch (_) {
             throw e;

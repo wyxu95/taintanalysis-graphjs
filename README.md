@@ -193,9 +193,9 @@ It takes one `.js` file, the options `-f`, `-o` and `-s`, and a local Neo4j, as 
 its analysis doesn't follow. A package is analyzed by a run on each of its files, as with `--pldi`. The way the PLDI version
 tracks data is unchanged, and without `--plus` its graphs are the same.
 - **Syntax:** esprima 4 parses a file first, as a module and then as a script. `@babel/parser` (the dependency
-  `babel-parser-plus`) parses what it rejects: ES2018 and later, JSX, Flow, and TypeScript by the extension of the file. The
+  `babel-parser-plus`) parses what it rejects: ES2018 and later, Flow, and TypeScript by the extension of the file. The
   syntax tree is rewritten into ES2017, with the positions of the file (`pldi/parser/src/plus/`; `modernize.js` and
-  `babel-lower.js` are FAST+'s, 718ee51).
+  `babel-lower.js` are FAST+'s, 718ee51). A file with JSX has an empty graph, as with `--pldi`.
 - **Code forms:** `await e`, `import` and `export`, `import("m")`, patterns, rest and spread, and the calls of modules in
   compiled code (`(0, m.f)(e)`, `m.default.f(e)`) are rewritten into forms that the analysis follows (`modern.ts`).
 - **Native functions:** `f.call(o, a)`, `f.apply(o, [a])` and `f.bind(this)` are read as `f(a)` and `f`;

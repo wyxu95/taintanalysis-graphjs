@@ -55,8 +55,8 @@ own, as with `--pldi`.
 The way the PLDI version tracks data is unchanged. The changes are before it (the syntax tree), in its configuration and after
 it (the queries), with one commit for each group.
 
-1. **Syntax.** esprima 4 first, then `@babel/parser`, as in FAST+. The newer syntax becomes syntax of ES2017 in the tree, with
-   the positions of the file.
+1. **Syntax.** esprima 4 first, then `@babel/parser`, as in FAST+. The newer syntax, TypeScript and Flow become syntax of ES2017
+   in the tree, with the positions of the file. A file with JSX stays without a graph, as with `--pldi`.
 2. **Code forms.** `import` and `export`, `await`, patterns, rest and spread, tagged templates, and the calls of modules in
    compiled code become forms that the analysis follows.
 3. **Native functions.** `f.call(o, a)`, `f.apply(o, [a])` and `f.bind(this)` are read as `f(a)` and `f`. With one argument,
@@ -111,7 +111,7 @@ and class, without prototype pollution; that stays at 9 reports in the vulnerabl
 
 No row loses a report of the row above. The files without a graph include 2 that reach the 300 s. The version on the newest
 Graph.js (22ff4c0) finds the same 16 sinks, with 402 and 44 reports. The numbers are of a sample that the development used; a
-full run gives those of the benchmark.
+full run gives those of the benchmark. They were measured before JSX was left out; none of these files changes by it.
 
 ## Checks
 
@@ -119,12 +119,13 @@ full run gives those of the benchmark.
   byte as before.
 - **Queries in memory:** on 535 graphs of the full run of `--pldi` (the development cases), the same detections as Neo4j:
   71, 9 of them prototype pollution.
-- **`tests/plus`:** 334 programs, each with one sink. 287 have the right result. 41 flows are missed and 6 programs without a
+- **`tests/plus`:** 334 programs, each with one sink. 286 have the right result. 42 flows are missed and 6 programs without a
   flow are reported; both are listed there as known limits.
 - **The examples of the changes** were run with the published parser, configuration and queries as well.
 
 ## Limits
 
+- A file with JSX is not analyzed, also the code in it that is no JSX.
 - The result of a call depends on all its arguments, also when the function returns a constant: `exec(h(x))` with
   `function h(q) { return "ls" }` is reported. This is the PLDI version's rule.
 - What a function returns besides its parameters doesn't reach its calls: `process.env`, or a variable around the function.
