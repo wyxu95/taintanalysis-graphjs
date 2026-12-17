@@ -27,20 +27,12 @@ export interface PackageSource {
     packages: Package[]
 }
 
-export interface GlobalSource {
-    source: string
-    object: string
-}
-
 export interface Config {
     functions: FunctionSink[]
     news: NewSink[]
     packagesSinks: PackageSink[]
     packagesSources: PackageSource[]
-    globalSources: GlobalSource[]
-    callSources: PackageSource[]
     summaries: Summaries
-    plus?: boolean
 }
 
 export function readConfig(filePath: string): Config {
@@ -48,8 +40,6 @@ export function readConfig(filePath: string): Config {
     const newSinks: NewSink[] = [];
     const packageSinks: PackageSink[] = [];
     const packageSources: PackageSource[] = [];
-    const globalSources: GlobalSource[] = [];
-    const callSources: PackageSource[] = [];
 
     const config = JSON.parse(fs.readFileSync(filePath, 'utf8'));
     if (config.sinks) {
@@ -100,16 +90,6 @@ export function readConfig(filePath: string): Config {
                     });
                     break;
                 }
-                // The property `source` of the global variable or module `object`, e.g. process.argv
-                case "global": {
-                    globalSources.push({ source: sourceName, object: source.object });
-                    break;
-                }
-                // What a call of the package function `source` returns, e.g. fs.readFileSync
-                case "call": {
-                    callSources.push({ source: sourceName, packages: source.packages });
-                    break;
-                }
             }
         });
     }
@@ -121,8 +101,6 @@ export function readConfig(filePath: string): Config {
         news: newSinks,
         packagesSinks: packageSinks,
         packagesSources: packageSources,
-        globalSources,
-        callSources,
         summaries
     };
 }

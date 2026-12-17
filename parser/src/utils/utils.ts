@@ -3,13 +3,6 @@ import { type Store } from "../traverse/dependency/structures/dependency_tracker
 import { type GraphEdge } from "../traverse/graph/edge";
 import { type GraphNode } from "../traverse/graph/node";
 
-// --plus: the copies and lookups below in linear time, with the same results. The published version keeps its running
-// time, since a file that runs out of time has no detections
-export const PLUS: boolean = process.argv.includes("--plus");
-
-// --plus: the variables that another function than their own assigns (plus/modern.ts)
-export const capturedNames = new Set<string>();
-
 let VAR_COUNT = 1;
 let NODE_COUNT = 1;
 let OBJ_COUNT = 1;
@@ -85,8 +78,7 @@ export function deepCopyStore(s: Store): Store {
     const storeCloned: Store = new Map();
 
     s.forEach((values: number[], key: string) => {
-        // clone (JSON) makes undefined null
-        storeCloned.set(key, PLUS && !values.includes(undefined as any) ? values.slice() : clone(values));
+        storeCloned.set(key, clone(values));
     });
 
     return storeCloned;

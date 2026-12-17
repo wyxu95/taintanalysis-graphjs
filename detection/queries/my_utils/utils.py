@@ -49,10 +49,9 @@ def save_output_multi_files(argv, results):
 				f.write(json.dumps(results[i], indent=4) + '\n')
 
 
-def read_config(config_path=None):
-	if config_path is None:
-		file_path = path.realpath(path.dirname(__file__))
-		config_path = path.join(file_path, "../../../config.json")
+def read_config():
+	file_path = path.realpath(path.dirname(__file__))
+	config_path = path.join(file_path, "../../../config.json")
 	with open(config_path, "r") as configFile:
 		return json.load(configFile)
 

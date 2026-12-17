@@ -13,7 +13,6 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "babel-parser-plus": "npm:@babel/parser@7.29.13",
     "dependency-tree": "^10.0.9",
     "escodegen": "^2.0.0",
     "esprima": "^4.0.1",

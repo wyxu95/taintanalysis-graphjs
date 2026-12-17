@@ -1,6 +1,6 @@
 import { type Graph } from "../../graph/graph";
 import { GraphNode } from "../../graph/node";
-import { PLUS, deepCopyStore, getAllASTNodes, getASTNode, getNextLocationName } from "../../../utils/utils";
+import { deepCopyStore, getAllASTNodes, getASTNode, getNextLocationName } from "../../../utils/utils";
 import * as DependencyFactory from "../dep_factory";
 import { type Dependency } from "../dep_factory";
 import { type Identifier } from "estree";
@@ -193,7 +193,7 @@ export class DependencyTracker {
     // Check if a function call is a require (lazy or not) and if so, add to corresponding structures
     checkRequires(functionName: string, callNode: GraphNode, variable: Identifier): void {
         // If function call is a simple require, add require to RequireChainEntry
-        if (functionName === "require" && !(PLUS && !callNode.obj.arguments.length)) {
+        if (functionName === "require") {
             const packageName = getAllASTNodes(callNode, "arg")[0];
             const variableName: string = `${callNode.functionContext}.${variable.name}`
             this.addRequireChainEntry(variableName, packageName.obj.value);
@@ -380,18 +380,6 @@ export class DependencyTracker {
         return []
     }
 
-    storeDelete(name: string, context: number): void {
-        this.store.delete(`${context}.${name}`);
-    }
-
-    /*
-    * Returns the locations of an object with name "name" of the functions around some context
-    */
-    storeGetOuterLocations(name: string, context: number): number[] {
-        const outer = this.getPossibleObjectContexts(name, context).filter((obj: string) => obj !== `${context}.${name}` && this.store.has(obj)).pop();
-        return outer ? this.store.get(outer) ?? [] : [];
-    }
-
     /*
     * Returns list of possible objects with contexts.
     * E.g., for a function context stack of 1,2,3, returns 1.objName, 2.objName, 3.objName
@@ -421,7 +409,7 @@ export class DependencyTracker {
         const mergedKeys: string[] = Array.from(mergedStore.keys());
 
         storeB.forEach((value: number[], key: string) => {
-            if (PLUS ? !mergedStore.has(key) : !mergedKeys.includes(key)) {
+            if (!mergedKeys.includes(key)) {
                 // include all pairs in storeB that were not in storeA
                 mergedStore.set(key, value);
             } else {

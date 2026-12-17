@@ -1,7 +1,7 @@
 import { type GraphEdge } from "../graph/edge";
 import { type Graph } from "../graph/graph";
 import { type GraphNode } from "../graph/node";
-import { PLUS, capturedNames, createThisExpression, getAllASTEdges, getAllASTNodes, getASTNode, getFDNode } from "../../utils/utils";
+import { createThisExpression, getAllASTEdges, getAllASTNodes, getASTNode, getFDNode } from "../../utils/utils";
 import { DependencyTracker, evalDep, evalSto, type Store } from './structures/dependency_trackers';
 import { type Identifier } from "estree";
 import * as DependencyFactory from "./dep_factory";
@@ -10,7 +10,7 @@ import { type Config } from "../../utils/config_reader";
 import { type PackageOperation, type SummaryDependency } from "../../utils/summary_reader";
 import { type FContexts } from "../cfg_builder";
 import { getFunctionName } from "./utils/nodes";
-import { checkIfCallSource, checkIfSink, checkIfSource, isGlobalSource } from "./utils/taint_nodes";
+import { checkIfSink, checkIfSource } from "./utils/taint_nodes";
 
 export interface PDGReturn {
     graph: Graph
@@ -46,18 +46,7 @@ function handleExpressionStatement(stmtId: number, stmt: GraphNode, expNode: Gra
 function handleAssignmentExpression(stmtId: number, stmt: GraphNode, left: GraphNode, right: GraphNode, config: Config, trackers: DependencyTracker): DependencyTracker {
     switch (left.type) {
         case "Identifier": {
-            const outer: number[] = config.plus && capturedNames.has(left.obj.name) ? trackers.storeGetOuterLocations(left.obj.name, stmt.functionContext) : [];
-            trackers = handleVariableAssignment(stmtId, stmt, left, right, config, trackers);
-            // --plus: a variable of an outer function also has the value that is assigned here
-            // an object of the variable, not one that it shares with another variable
-            const own: number[] = outer.filter((o: number) => trackers.graphGetNode(o)?.identifier?.includes(`.${left.obj.name}-`));
-            if (own.length) {
-                trackers.storeGetObjectLocations(left.obj.name, stmt.functionContext).forEach((location: number) => {
-                    own.forEach((o: number) => { trackers.graphCreateDependencyEdge(location, o, DependencyFactory.DVar(left.obj.name, location)); });
-                });
-                trackers.storeDelete(left.obj.name, stmt.functionContext); // a later read finds the outer one, with both values
-            }
-            return trackers;
+            return handleVariableAssignment(stmtId, stmt, left, right, config, trackers);
         }
 
         case "MemberExpression": {
@@ -144,8 +133,7 @@ function handleMemberExpression(stmtId: number, stmt: GraphNode, variable: Ident
     }
 
     // It may happen that we are using a "global" obj such as exports that is supposed to exist in the scope
-    // --plus: `arguments` stands for the parameters, see below
-    if (!objectLocations.length && obj.type === "Identifier" && !(config.plus && objName === "arguments")) {
+    if (!objectLocations.length && obj.type === "Identifier") {
         objectLocations.push(trackers.createNewObject(stmtId, stmt.functionContext, obj.obj))
     }
 
@@ -155,11 +143,6 @@ function handleMemberExpression(stmtId: number, stmt: GraphNode, variable: Ident
     // Add Prop
     const propertyLocations: number[] = trackers.addProp(objectLocations, objName, propName, stmt.functionContext, stmtId, deps)
     checkIfSource(propertyLocations, config, trackers, stmtId, prop)
-    if (isGlobalSource(objName, propName, stmt.functionContext, config, trackers)) {
-        // The global object has no location: the variable gets an object of its own
-        if (!propertyLocations.length) propertyLocations.push(trackers.createNewObject(stmtId, stmt.functionContext, variable));
-        propertyLocations.forEach((location: number) => { trackers.addTaintedNodeEdge(location, stmtId, -1); });
-    }
 
     objectLocations.forEach((location: number) => {
         const objectLocation: GraphNode | undefined = trackers.graphGetNode(location);
@@ -228,14 +211,6 @@ function handleArrayExpression(stmtId: number, functionContext: number, variable
     return trackers;
 }
 
-// --plus: native methods that put their arguments into the object they are called on
-const MUTATORS = new Set(["push", "unshift", "splice", "fill", "set", "add", "append"]);
-
-function connectArguments(deps: Dependency[], location: number, returnLocation: number, trackers: DependencyTracker): void {
-    deps.filter(d => DependencyFactory.isDVar(d) && d.source !== returnLocation)
-        .forEach(d => { trackers.graphCreateDependencyEdge(d.source, location, d); });
-}
-
 function handleCallStatement(stmtId: number, functionContext: number, variable: Identifier, callNode: GraphNode, config: Config, trackers: DependencyTracker): DependencyTracker {
     // Get function name (depends on the type of callee --> MemberExpression or Identifier)
     const { calleeName, functionName } = getFunctionName(callNode)
@@ -277,26 +252,19 @@ function handleCallStatement(stmtId: number, functionContext: number, variable: 
     // Map call arguments (variables passed to the call map to the arguments of the called function definition)
     [trackers, success] = mapCallArguments(callNode, functionContext, functionName, calleeName, stmtId, config, trackers, callNodeObj);
 
-    // --plus: what the call reads, before its result has a place: in x = f(x) the x on the right is the old one
-    const argLocations: number[][] | undefined = PLUS
-        ? getAllASTNodes(callNode, "arg").map((arg: GraphNode) => arg.identifier ? trackers.getObjectVersions(arg.identifier, callNode.functionContext) : [])
-        : undefined;
-    const calleeLocation: number | undefined = PLUS ? trackers.storeGetObjectLocations(calleeName, callNode.functionContext).slice(-1)[0] : undefined;
-    const readDeps: Dependency[] | undefined = PLUS ? evalDep(trackers, stmtId, callNode) : undefined;
-
     // Create new object for the new variable (return of the call)
     const returnLocation = trackers.createNewObject(stmtId, functionContext, variable);
     trackers.graphCreatePDGReturnEdge(callNodeObjId, returnLocation);
 
     // Process dependencies of the call
-    const deps: Dependency[] = readDeps ?? evalDep(trackers, stmtId, callNode); // Dependencies of the arguments
+    const deps: Dependency[] = evalDep(trackers, stmtId, callNode); // Dependencies of the arguments
 
     // 1. If callee is not a member expression, create dependencies from the arguments to the return object
     if (callNode.obj.callee.type !== "MemberExpression") {
         /* empty */
     } else if (callNode.obj.callee.type === "MemberExpression") {
         // Get callee object (e.g. path in path.call(args))
-        let latestCalleeObj = trackers.graphGetNode(calleeLocation ?? trackers.storeGetObjectLocations(calleeName, callNode.functionContext).slice(-1)[0])
+        let latestCalleeObj = trackers.graphGetNode(trackers.storeGetObjectLocations(calleeName, callNode.functionContext).slice(-1)[0])
         // Get summary for the function
         const functionSummary: SummaryDependency[] | undefined = config.summaries.arrays.get(functionName);
         // If function summary exists, process dependencies according to summary
@@ -311,12 +279,6 @@ function handleCallStatement(stmtId: number, functionContext: number, variable: 
             } else { // If the callee is not a package with a summary, process all dependencies
                 if (latestCalleeObj && latestCalleeObj.id === returnLocation) {
                     latestCalleeObj = trackers.graphGetNode(trackers.getObjectVersions(calleeName, callNode.functionContext).slice(-2)[0]);
-                }
-                // --plus: array.push(x), map.set(k, x): the object has the arguments. The condition below never holds
-                if (PLUS && MUTATORS.has(functionName) && !trackers.checkVariableMap(`${callNode.functionContext}.${calleeName}`)) {
-                    trackers.storeGetObjectLocations(calleeName, callNode.functionContext).forEach((location: number) => {
-                        if (location !== returnLocation) connectArguments(deps, location, returnLocation, trackers);
-                    });
                 }
                 // Dependency callee <-- arguments
                 // We filter the deps to avoid having cycles in dependencies, e.g. orig = utils.escape(orig);
@@ -347,9 +309,9 @@ function handleCallStatement(stmtId: number, functionContext: number, variable: 
     // we assign the value of * to the parameter to ensure that taint paths aren't lost
     if (!success) {
         const callArgs: GraphNode[] = getAllASTNodes(callNode, "arg");
-        callArgs.forEach((callArg: GraphNode, i: number) => {
+        callArgs.forEach((callArg: GraphNode) => {
             if (callArg.identifier) {
-                const callArgumentLocations: number[] = argLocations?.[i] ?? trackers.getObjectVersions(callArg.identifier, callNode.functionContext);
+                const callArgumentLocations: number[] = trackers.getObjectVersions(callArg.identifier, callNode.functionContext);
                 callArgumentLocations.forEach((location: number) => {
                     const callArgumentNode = trackers.graphGetNode(location);
                     if (callArgumentNode?.identifier) {
@@ -360,16 +322,7 @@ function handleCallStatement(stmtId: number, functionContext: number, variable: 
         });
     }
 
-    // --plus: Object.assign(target, x)
-    const target = callNode.obj.arguments[0];
-    if (PLUS && calleeName === "Object" && functionName === "assign" && target?.type === "Identifier") {
-        trackers.storeGetObjectLocations(target.name, callNode.functionContext).forEach((location: number) => {
-            connectArguments(deps, location, returnLocation, trackers);
-        });
-    }
-
     checkIfSink(calleeName, functionName, functionContext, callNode, deps, stmtId, config, trackers)
-    checkIfCallSource(calleeName, functionName, functionContext, callNode, returnLocation, stmtId, config, trackers)
 
     // Create sinks when promisify(exec) e.g.
     const varDeps = deps.filter(dep => DependencyFactory.isDVar(dep));
@@ -537,12 +490,6 @@ function handleObjectWrite(stmtId: number, functionContext: number, left: GraphN
     // This may happen if the object variable is not yet perceived as an object but already existed in the program
     if (objectLocations.length > 0) {
         trackers.addVersion(stmtId, objName, functionContext, propName, deps);
-        // --plus: an array or a map has the value of its element
-        if (PLUS && left.obj.computed && (prop.type !== "Literal" || typeof prop.obj.value === "number")) {
-            trackers.storeGetObjectLocations(objName, functionContext).forEach((location: number) => {
-                connectArguments(deps, location, -1, trackers);
-            });
-        }
     } else {
         const rightLocations: number[] = evalSto(trackers, right);
         // Only create new object if relevant (right side is also an object)
