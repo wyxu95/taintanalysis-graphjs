@@ -65,8 +65,8 @@ it (the queries), with one commit for each group.
 4. **Sources.** Two types: a property of a global variable or module, and what a call returns.
 5. **Queries in memory.** The queries ask whether there is a path, and Cypher lists all of them, whose number grows
    exponentially with the graph. Here it is a search of the graph, with the same conditions.
-6. **Limits of a run.** A stack of 7 MB and a heap of 8000 MB for the parser; `require()` without an argument, and quotes and
-   line breaks in the graph's CSV files, no longer end a run.
+6. **Limits of a run.** A stack of 7 MB and a heap of 8000 MB for the parser; `require()` without an argument, and a name with a
+   quote or the separator `¿` in the graph's CSV files, no longer end a run.
 7. **Time.** The analysis copies and merges its state in linear time, with the same graphs.
 
 The branch `plus-on-pldi-natives` has one more commit: `push`, `unshift`, `splice`, `fill`, `set`, `add`, `append` and
