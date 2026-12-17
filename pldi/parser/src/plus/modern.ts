@@ -19,6 +19,8 @@ const babelLower = require("./babel-lower");
  *   const { a: b, c = 1, d: { e } } = o   const b = o.a, c = o.c || 1, _o = o.d, e = _o.e; the same for patterns in
  *                                         parameters, loops, catch and assignments. Array patterns stay, with a name
  *                                         for each element that is a pattern.
+ *   (...a) => {}, [...a, b], f(...a)      (a) => {}, [a, b], f(a)
+ *   String.raw`a${b}`                     String.raw(`a${b}`)
  */
 
 type Node = any;
@@ -211,6 +213,12 @@ function moduleStatement(node: Node): Node[] {
     }
 }
 
+/* Native functions */
+
+// `arguments` as a list of values: the analysis knows arguments[0]
+const values = (node: Node): Node => node?.name !== "arguments" ? node
+    : at(node, { type: "MemberExpression", computed: true, object: node, property: at(node, { type: "Literal", value: 0, raw: "0" }) });
+const spread = (nodes: Node[]): Node[] => nodes.map((n: Node) => n?.type === "SpreadElement" ? values(n.argument) : n);
 /* All nodes, the children first */
 
 function rewrite(node: Node): any {
@@ -234,6 +242,7 @@ function rewrite(node: Node): any {
 
     if (FUNCTIONS.has(node.type)) {
         if (node.generator) node.async = false;
+        node.params = node.params.map((p: Node) => p.type === "RestElement" ? p.argument : p);
         flattenParameters(node);
         return node;
     }
@@ -260,8 +269,17 @@ function rewrite(node: Node): any {
             } else if (callee.type === "Import") {
                 node.callee = identifier("import", callee);
             }
+            node.arguments = spread(node.arguments);
             return node;
         }
+        case "NewExpression":
+            node.arguments = spread(node.arguments);
+            return node;
+        case "ArrayExpression":
+            node.elements = spread(node.elements);
+            return node;
+        case "TaggedTemplateExpression":
+            return at(node, { type: "CallExpression", callee: node.tag, arguments: [node.quasi] });
         case "Literal":
             if (typeof node.value === "bigint") node.value = Number(node.value);
             return node;
