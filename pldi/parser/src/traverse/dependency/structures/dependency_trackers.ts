@@ -1,6 +1,6 @@
 import { type Graph } from "../../graph/graph";
 import { type GraphNode } from "../../graph/node";
-import { deepCopyStore, getAllASTNodes, getASTNode, getNextLocationName } from "../../../utils/utils";
+import { PLUS, deepCopyStore, getAllASTNodes, getASTNode, getNextLocationName } from "../../../utils/utils";
 import * as DependencyFactory from "../dep_factory";
 import { type Dependency } from "../dep_factory";
 import { type Identifier } from "estree";
@@ -283,7 +283,7 @@ export class DependencyTracker {
         const mergedKeys: string[] = Array.from(mergedStore.keys());
 
         storeB.forEach((value: number[], key: string) => {
-            if (!mergedKeys.includes(key)) {
+            if (PLUS ? !mergedStore.has(key) : !mergedKeys.includes(key)) {
                 // include all pairs in storeB that were not in storeA
                 mergedStore.set(key, value);
             } else {
