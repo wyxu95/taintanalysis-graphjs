@@ -118,7 +118,7 @@ const graph = parse(filename, config, normalizedPath, silentMode);
 if (!graph) console.error(`Unable to generate code property graph`);
 
 // Generate output files
-const graphOptions = { ignore: argv.i ?? [], ignore_func: argv.if ?? [], show_code: argv.sc ?? false };
+const graphOptions = { ignore: argv.i ?? [], ignore_func: argv.if ?? [], show_code: argv.sc ?? false, plus: argv.plus ?? false };
 
 if (argv.csv) {
     graph.outputManager = new OutputManager(graphOptions, new CSVOutput());

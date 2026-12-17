@@ -99,7 +99,7 @@ export class DependencyTracker {
     // Check if a function call is a require (lazy or not) and if so, add to corresponding structures
     checkRequires(functionName: string, callNode: GraphNode, variable: Identifier): void {
         // If function call is a simple require, add require to RequireChainEntry
-        if (functionName === "require") {
+        if (functionName === "require" && !(PLUS && !callNode.obj.arguments.length)) {
             const packageName = getAllASTNodes(callNode, "arg")[0];
             const variableName: string = `${callNode.functionContext}.${variable.name}`
             this.addRequireChainEntry(variableName, packageName.obj.value);
