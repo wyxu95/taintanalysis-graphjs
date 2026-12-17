@@ -35,6 +35,7 @@ export interface Config {
     packagesSinks: PackageSink[]
     packagesSources: PackageSource[]
     summaries: Summaries
+    plus?: boolean
 }
 
 export function readConfig(filePath: string): Config {

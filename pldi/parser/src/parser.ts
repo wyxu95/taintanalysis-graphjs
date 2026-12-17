@@ -89,6 +89,8 @@ const { argv } = yargs(process.argv.slice(2))
     .option('if', { alias: 'ignore_func', desc: 'Set array of functions to ignore in graph figure', type: 'array', implies: 'graph' })
     // Select if code should be displayed in each graph statement (otherwise AST values are shown)
     .option('sc', { alias: 'show_code', desc: 'Show the code in each statement in graph figure', type: 'boolean', implies: 'graph' })
+    // Graph.js+: newer syntax, ES modules, await (see plus/modern.ts)
+    .option('plus', { desc: 'Analyze syntax after ES2017, ES modules and await', type: 'boolean' })
     // Select to run in silent mode
     .option('silent', { desc: 'Silent mode (not verbose)', type: 'boolean' })
     // Examples
@@ -111,6 +113,7 @@ if (!fs.existsSync(configFile)) console.error(`${configFile} is not a valid conf
 
 // Generate code property graph
 const config = readConfig(configFile);
+config.plus = argv.plus ?? false;
 const graph = parse(filename, config, normalizedPath, silentMode);
 if (!graph) console.error(`Unable to generate code property graph`);
 

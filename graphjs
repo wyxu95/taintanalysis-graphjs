@@ -16,20 +16,29 @@ if "PYTHONPATH" not in os.environ:
     os.environ["PYTHONPATH"] = ""
 os.environ["PYTHONPATH"] += os.pathsep + str(project_dir)
 
-# --pldi: run the Graph.js of the PLDI 2024 artifact (pldi/) instead, before the imports below, which need a newer
-# Python (3.11) than the artifact's (3.10)
-if "--pldi" in sys.argv[1:]:
-    pldi_parser = argparse.ArgumentParser(prog="graphjs --pldi")
-    pldi_parser.add_argument("--pldi", action="store_true")
+# --pldi and --plus: run the Graph.js of the PLDI 2024 artifact (pldi/) instead, before the imports below, which need a
+# newer Python (3.11) than the artifact's (3.10)
+if "--pldi" in sys.argv[1:] or "--plus" in sys.argv[1:]:
+    pldi_parser = argparse.ArgumentParser(prog="graphjs --pldi|--plus")
+    pldi_version = pldi_parser.add_mutually_exclusive_group(required=True)
+    pldi_version.add_argument("--pldi", action="store_true")
+    pldi_version.add_argument("--plus", action="store_true")
     pldi_parser.add_argument("-f", "--file", type=str, required=True)
     pldi_parser.add_argument("-o", "--output", type=str)
     pldi_parser.add_argument("-s", "--silent", action="store_true")
+    pldi_parser.add_argument("--config", type=str, help="Path to the configuration file with the sources and sinks, for --plus.")
     pldi_args = pldi_parser.parse_args()
     pldi_cmd = [sys.executable, str(project_dir / "pldi" / "graphjs.py"), "-f", pldi_args.file]
     if pldi_args.output is not None:
         pldi_cmd += ["-o", pldi_args.output]
     if pldi_args.silent:
         pldi_cmd.append("-s")
+    if pldi_args.plus:
+        pldi_cmd.append("--plus")
+        if pldi_args.config is not None:
+            pldi_cmd += ["--config", pldi_args.config]
+    elif pldi_args.config is not None:
+        pldi_parser.error("--config is for --plus")
     os.execv(sys.executable, pldi_cmd)
 
 import detection.neo4j_import.neo4j_management as neo4j_management
@@ -79,6 +88,9 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     # Graph.js of the PLDI 2024 artifact (pldi/)
     parser.add_argument("--pldi", action="store_true",
                         help="Run the Graph.js of the PLDI 2024 artifact (pldi/) instead; takes only -f, -o and -s.")
+    # Graph.js+
+    parser.add_argument("--plus", action="store_true",
+                        help="Run Graph.js+, the PLDI 2024 artifact's Graph.js for current JavaScript; takes -f, -o, -s and --config.")
 
 
 

@@ -6,6 +6,7 @@ import sys
 import detection.neo4j_import.neo4j_management as neo4j_management
 import detection.neo4j_import.utils.timers as timers
 import detection.run as detection
+import detection.in_memory as in_memory
 import detection.queries.my_utils.utils as query_utils
 import detection.queries.precheck as precheck
 import detection.utils as utils
@@ -33,6 +34,12 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     # Local or containerized mode (neo4j queries)
     parser.add_argument("-d", "--docker", action="store_true",
                         help="Query mode - executes neo4j in a docker container instead of running locally.")
+    # Graph.js+
+    parser.add_argument("--plus", action="store_true",
+                        help="Analyze syntax after ES2017, ES modules and await, and run the queries without Neo4j.")
+    # Sources and sinks
+    parser.add_argument("--config", type=os.path.abspath, default=constants.CONFIG_FILE,
+                        help="Path to the configuration file with the sources and sinks, for --plus.")
 
 
 def parse_arguments():
@@ -59,9 +66,11 @@ def check_arguments(file_path, output_path, graph_output, run_output):
     os.mkdir(run_output)  # Create run output folder (neo4j stats)
 
 
-def build_graphjs_cmd(file_path, graph_output, silent=True):
+def build_graphjs_cmd(file_path, graph_output, silent=True, plus_config=None):
     # os.system(f"tsc --project {parser_main_path}")  # Make sure graphjs is in the latest compiled version
     abs_input_file = os.path.abspath(file_path)  # Get absolute input file
+    if plus_config:
+        return ["node", f"{mdg_generator_path} -f {abs_input_file} -o {graph_output} --csv --silent --plus -c {plus_config}"]
     if silent:
         return ["node", f"{mdg_generator_path} -f {abs_input_file} -o {graph_output} --csv --silent"]
     else:
@@ -90,7 +99,7 @@ def run_queries(file_path, graph_path, run_path, summary_path, time_path, docker
                              time_path)
 
 
-def run_graph_js(file_path, output_path, docker_mode=False, silent=True):
+def run_graph_js(file_path, output_path, docker_mode=False, silent=True, plus_config=None):
     # Get absolute paths
     file_path = os.path.abspath(file_path)
     # Generate default output path
@@ -106,12 +115,16 @@ def run_graph_js(file_path, output_path, docker_mode=False, silent=True):
     check_arguments(file_path, output_path, graph_output, run_output)
 
     # Build MDG
-    graphjs_cmd = build_graphjs_cmd(file_path, graph_output, silent)
+    graphjs_cmd = build_graphjs_cmd(file_path, graph_output, silent, plus_config)
     print("[STEP 1] MDG: Generating...")
     start_time = timers.start_timer()
     utils.launch_process(graphjs_cmd[0], graphjs_cmd[1])
     timers.stop_timer(start_time, "graph", time_output)
     print("[STEP 1] MDG: Completed.")
+
+    if plus_config:
+        in_memory.detect(file_path, graph_output, summary_path, plus_config)
+        return
 
     # Execute Graph Traversals (Queries)
     print("[STEP 2] Queries: Importing the graph...")
@@ -122,4 +135,4 @@ def run_graph_js(file_path, output_path, docker_mode=False, silent=True):
 if __name__ == "__main__":
     # Parse arguments
     args = parse_arguments()
-    run_graph_js(args.file, args.output, args.docker, args.silent)
+    run_graph_js(args.file, args.output, args.docker, args.silent, args.config if args.plus else None)
